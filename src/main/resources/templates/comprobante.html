@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title th:text="${documento.numero}">Comprobante</title><link rel="stylesheet" th:href="@{/css/ticket.css}"><script defer th:src="@{/js/ticket.js}"></script></head>
+<body><main>
+<h1 th:text="${documento.nombreComercial ?: documento.emisorNombre}"></h1><p th:text="${documento.emisorNombre}"></p><p th:text="|RUC / identificador: ${documento.emisorRuc}|"></p>
+<p th:text="${documento.direccion}"></p><h2 th:text="|${documento.tipo} - REGISTRO INTERNO|"></h2><h2 th:text="${documento.numero}"></h2>
+<p class="estado" th:text="${documento.estado}"></p><p th:text="${documento.motivoAnulacion}"></p>
+<dl><dt>Fecha</dt><dd th:text="${#temporals.format(documento.fecha,'dd/MM/yyyy HH:mm:ss')}"></dd><dt>Sucursal</dt><dd th:text="${documento.sucursal}"></dd><dt>Cliente</dt><dd th:text="${documento.clienteNombre}"></dd><dt th:text="${tipoDocumento}">Documento</dt><dd th:text="${documento.clienteDocumento}"></dd><dt>Venta</dt><dd th:text="${documento.ventaId}"></dd></dl>
+<table><thead><tr><th>Producto</th><th>Cant.</th><th>P. unit.</th><th>Importe</th></tr></thead><tbody><tr th:each="l:${documento.lineas}"><td th:text="${l.descripcion}"></td><td th:text="${l.cantidad}"></td><td th:text="${#numbers.formatDecimal(l.precioUnitario,1,2)}"></td><td th:text="${#numbers.formatDecimal(l.importe,1,2)}"></td></tr></tbody></table>
+<dl><dt>Subtotal</dt><dd th:text="|S/ ${#numbers.formatDecimal(documento.subtotal,1,2)}|"></dd><dt>Descuento</dt><dd th:text="|S/ ${#numbers.formatDecimal(documento.descuento,1,2)}|"></dd><dt>Base imponible</dt><dd th:text="|S/ ${#numbers.formatDecimal(documento.baseImponible,1,2)}|"></dd><dt>Impuesto</dt><dd th:text="|S/ ${#numbers.formatDecimal(documento.impuesto,1,2)}|"></dd><dt class="total">TOTAL</dt><dd class="total" th:text="|S/ ${#numbers.formatDecimal(documento.total,1,2)}|"></dd></dl>
+<p style="text-align:left;border-block:1px solid;padding:6px 0" th:text="|SON: ${importeLetras}|"></p>
+<p th:text="${documento.aviso}"></p><small style="overflow-wrap:anywhere" th:if="${documento.huella}" th:text="|Integridad local SHA-256: ${documento.huella}|"></small><p>Gracias por su compra</p>
+<p><button id="imprimir" type="button">Imprimir boleta</button> <a th:href="@{/gestion/api/comprobantes/{id}/pdf(id=${documento.id})}">Descargar PDF</a></p>
+</main></body></html>
