@@ -6,10 +6,10 @@
     <title>Gestión del negocio · Panadería</title>
     <link rel="stylesheet" th:href="@{/css/tema.css}"><link rel="stylesheet" th:href="@{/css/panel.css}">
     <script defer th:src="@{/js/panel-api.js}"></script><script defer th:src="@{/js/operaciones.js}"></script>
-</head>
+<link rel="stylesheet" href="/css/negocio.css"></head>
 <body class="panel-layout" th:attr="data-modulo=${modulo},data-rol=${navegacion.rol}">
 <aside th:replace="~{fragmentos/panel :: menu}"></aside>
-<main class="panel-contenido">
+<main id="contenido-principal" class="panel-contenido">
     <div class="panel-titulo"><div><h1 id="titulo">Gestión del negocio</h1><p id="descripcion"></p></div><div class="fila-acciones"><button id="actualizar" class="secundario" type="button">Actualizar</button><button id="nuevo" type="button" hidden>Nuevo registro</button></div></div>
     <div id="aviso" class="mensaje" role="status" aria-live="polite"></div>
     <div id="indicadores" class="indicadores"></div>

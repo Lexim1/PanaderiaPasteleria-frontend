@@ -1,0 +1,24 @@
+/* La plataforma conserva su ámbito separado del negocio de cada empresa. */
+:root{--azul:#6f402b;--azul-medio:#a65029;--borde:#e7ded3;--fondo:#faf7f2;--texto:#332b26;}
+body.plataforma-layout{font:16px/1.6 'Segoe UI',system-ui,sans-serif;background:var(--fondo);color:var(--texto);}
+.plataforma-layout > header{background:white;color:var(--texto);border-bottom:1px solid var(--borde);padding:20px 32px;gap:15px;}
+.plataforma-layout > header span{color:#7d6959;font-size:14px;}
+.plataforma-layout > main{max-width:1380px;padding:36px 32px;}
+.plataforma-layout h1{font-size:30px;letter-spacing:-.6px;margin:7px 0 12px;}
+.plataforma-ceja{font-size:12px;letter-spacing:.12em;color:var(--azul);font-weight:700;}
+.plataforma-layout .nota{max-width:1000px;color:#736455;font-size:15px;}
+.plataforma-layout .tabs{display:flex;gap:8px;border-bottom:1px solid var(--borde);padding:22px 0 16px;flex-wrap:wrap;}
+.plataforma-layout button{font:600 15px 'Segoe UI',sans-serif;min-height:44px;border-radius:8px;padding:11px 17px;background:var(--azul-medio);}
+.plataforma-layout .tabs button{background:transparent;color:#6b5647;border:1px solid transparent;}
+.plataforma-layout .tabs button.selected{background:#f3e6d7;color:#713c21;border-color:#e8cfb7;}
+.plataforma-layout section{background:white;border:1px solid var(--borde);border-radius:12px;padding:26px;margin-top:24px;box-shadow:0 3px 12px #50321e05;}
+.plataforma-layout h2{font-size:21px;margin:0 0 20px;}
+.plataforma-layout input,.plataforma-layout select,.plataforma-layout textarea{font:16px 'Segoe UI',sans-serif;min-height:46px;border-radius:8px;border:1px solid #d9c9ba;background:white;padding:11px 13px;}
+.plataforma-layout label{font-size:15px;}
+.plataforma-layout input[type=checkbox]{min-height:0;accent-color:var(--azul-medio);width:20px;height:20px;}
+.plataforma-layout .scroll{overflow:auto;border:1px solid var(--borde);border-radius:9px;}
+.plataforma-layout td,.plataforma-layout th{padding:14px;font-size:15px;border-bottom:1px solid #eee7dd;}
+.plataforma-layout th{background:#faf7f3;color:#745e4c;}
+.plataforma-layout :focus-visible{outline:3px solid #cfaa87;outline-offset:3px;}
+@media(max-width:600px){.plataforma-layout > main{padding:22px 16px;}.plataforma-layout > header{padding:16px;flex-wrap:wrap;}.plataforma-layout section{padding:17px;}.plataforma-layout .tabs button{flex:1 1 130px;}.plataforma-layout .grid{grid-template-columns:1fr;}}
+.plataforma-layout button.secundario { background:white; color:var(--azul); border:1px solid var(--borde); }

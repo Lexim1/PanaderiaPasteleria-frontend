@@ -26,20 +26,7 @@
     </form>
     <p id="resultado" class="mensaje" role="status"></p>
   </section>
-  <section th:unless="${claveAdministrada}">
-    <h1>Correo de recuperación</h1>
-    <p id="estado-correo" class="nota">Consultando…</p>
-    <form id="correo-form">
-      <label>Correo de recuperación<input name="correo" type="email" required autocomplete="email"></label>
-      <button>Enviar código de verificación</button>
-    </form>
-    <form id="codigo-form" hidden>
-      <label>Código recibido (6 dígitos)<input name="codigo" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code"></label>
-      <button>Verificar correo</button>
-    </form>
-    <p id="resultado-correo" class="mensaje" role="status"></p>
-    <a href="/gestion">Volver a gestión</a>
-  </section>
+  <p th:unless="${claveAdministrada}"><a href="/dashboard">Continuar al sistema</a></p>
 </main>
 <script src="/js/clave.js"></script>
 </body>

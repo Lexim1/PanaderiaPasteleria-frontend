@@ -31,7 +31,7 @@ const definiciones={
  jornadas:['Cierre de producción','Consolida órdenes, producción conforme, mermas y sobrantes. El cierre conserva el resultado de la jornada.'],
  conciliacion:['Conciliación digital','Verifica la referencia o voucher del pago antes de confirmarlo.'],
  'libro-mayor':['Libro gerencial','Consulta ventas, devoluciones y gastos operativos del período. No sustituye los libros tributarios.'],
- 'notificaciones-pedidos':['Avisos de pedidos','Los avisos quedan en esta bandeja. Con correo activado y una dirección válida, también se envían por email. ACEPTADO_SMTP indica recepción por el servidor de correo; revisa la bandeja de entrada o spam.'],
+ 'notificaciones-pedidos':['Avisos de pedidos','Historial de los pedidos con avisos habilitados. El correo usa el servicio configurado; WhatsApp y llamada requieren que realices el contacto. Leer un aviso no confirma su entrega al cliente.'],
  politicas:['Políticas del negocio','Configura rotación de lotes, avisos, precisión monetaria y orden de descuentos.']
 };
 function valor(obj,ruta){return ruta.split('.').reduce((o,k)=>o?.[k],obj);}
@@ -60,6 +60,7 @@ function accionesFila(f,nodo){
  }
  if(modulo==='jornadas')nodo.append(boton('Ver cierre',()=>detalle('Jornada '+f.fecha,['Sucursal: '+f.sucursal.nombre,'Producción conforme: '+f.producidas,'Defectuosas: '+f.defectuosas,'Sobrantes: '+f.sobrantes,f.observaciones])));
  if(modulo==='conciliacion')nodo.append(boton('Verificar',()=>editar('Conciliar pago #'+f.id,[campo('estado','Resultado','select',{opciones:['CONFIRMADO','OBSERVADO'],requerido:true}),campo('observacion','Referencia verificada / observación','textarea',{requerido:true,max:500})],'conciliacion/'+f.id,'PUT')));
+ if(modulo==='notificaciones-pedidos'&&f.accionContacto&&/^(https:\/\/wa\.me\/[1-9][0-9]{7,14}\?|tel:\+[1-9][0-9]{7,14}$)/.test(f.accionContacto)){const a=document.createElement('a');a.href=f.accionContacto;a.textContent=f.canal==='WHATSAPP'?'Preparar WhatsApp':'Llamar';a.target='_blank';a.rel='noopener noreferrer';nodo.append(a);}
  if(modulo==='notificaciones-pedidos'&&!f.leida)nodo.append(boton('Marcar leída',async()=>{await ui.api('notificaciones-pedidos/'+f.id+'/leida','PUT');await cargar();}));
  if(modulo==='politicas')nodo.append(boton('Configurar',()=>editarPoliticas(f)));
 }
@@ -82,7 +83,7 @@ async function cargar(){
  pintar();
 }
 async function notasCredito(){
- const ns=await ui.api('notas-credito');const bloque=q('#complemento');bloque.hidden=false;bloque.replaceChildren(ui.node('h2','Notas de crédito internas'),ui.node('p','Se generan al devolver una venta que tiene comprobante local vigente. No acreditan aceptación tributaria.','nota'));
+ const ns=await ui.api('notas-credito');const bloque=q('#complemento');bloque.hidden=false;bloque.replaceChildren(ui.node('h2','Notas de crédito'),ui.node('p','Documentos vinculados a una devolución de venta y su comprobante.','nota'));
  for(const n of ns){bloque.append(ui.node('p','NC-'+n.id+' · comprobante '+n.comprobante.serie.serie+'-'+n.comprobante.numero+' · '+ui.moneda(n.importe)+' · '+n.estado));}
  if(!ns.length)bloque.append(ui.node('p','Aún no hay notas de crédito.'));
 }

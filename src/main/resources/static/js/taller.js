@@ -275,6 +275,9 @@ ui.ejecutar(async () => {
         if (modulos.some(m => m.modulo === 'PLANIFICACION' && m.habilitado && m.operable !== false)) {
             opciones = await ui.api('planificacion/datos');
             q('#ver-planes').hidden = false;
+            if(new URLSearchParams(location.search).get('planes')==='1'){
+                await cargarPlanes();q('#planes').scrollIntoView({behavior:'smooth',block:'start'});
+            }
         }
     }
 });

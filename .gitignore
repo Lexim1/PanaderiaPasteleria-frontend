@@ -16,3 +16,8 @@ respaldos/
 .project
 .factorypath
 __pycache__/
+
+revision-*/
+*-evidencia.json
+*.sql.zip
+*.dump

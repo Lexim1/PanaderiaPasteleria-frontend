@@ -6,28 +6,31 @@
     <title>Gestión de panadería</title>
     <link rel="stylesheet" href="/css/gestion.css"><link rel="stylesheet" href="/css/panel.css">
     <script defer src="/js/gestion.js"></script>
-</head>
+<link rel="stylesheet" href="/css/negocio.css"></head>
 <body class="panel-layout" th:attr="data-rol=${rol}">
 <aside th:replace="~{fragmentos/panel :: menu}"></aside>
-<main class="panel-contenido">
-    <h1>Operaciones del negocio</h1>
-    <details id="otros-modulos"><summary>Más operaciones</summary><nav id="modulos" aria-label="Otras operaciones"></nav></details>
+<main id="contenido-principal" class="panel-contenido">
+    <div class="panel-titulo"><div><h1 id="titulo">Gestión del negocio</h1><p id="descripcion-modulo">Administra los registros de tu empresa.</p></div></div>
+    <details id="otros-modulos" hidden><summary>Más operaciones</summary><nav id="modulos" aria-label="Otras operaciones"></nav></details>
     <div id="mensaje" role="status" aria-live="polite"></div>
-    <section>
-        <h2 id="titulo"></h2>
+    <section id="ruta-operacion" hidden aria-labelledby="titulo-ruta"></section>
+    <section id="listado-registros">
+        <div class="encabezado-seccion"><h2>Registros</h2><small id="cantidad-registros"></small></div>
         <div class="toolbar"><label>Buscar por nombre, documento o ID <input id="buscar" type="search"></label>
+            <label id="control-tipo" hidden>Tipo<select id="filtro-tipo"><option value="">Todos los tipos</option><option value="SUCURSAL">Sucursales</option><option value="ALMACEN">Almacenes</option><option value="UNIDAD">Unidades</option><option value="CATEGORIA">Categorías</option><option value="TURNO">Turnos</option><option value="MEDIO_PAGO">Medios de pago</option><option value="RECURSO">Equipos y recursos</option><option value="ZONA_DELIVERY">Zonas de entrega</option></select></label>
+            <label id="control-estado" hidden>Estado<select id="filtro-estado"><option value="todos">Todos</option><option value="activos">Activos</option><option value="inactivos">Inactivos</option></select></label>
             <button id="actualizar" disabled>Actualizar lista</button><button id="nuevo" hidden>Nuevo registro</button></div>
-        <div class="scroll"><table><thead id="cabecera"></thead><tbody id="registros"></tbody></table></div>
+        <div class="scroll"><table><thead id="cabecera"></thead><tbody id="registros"></tbody></table></div><div id="paginacion" class="fila-acciones" style="margin-top:16px"></div>
     </section>
     <section id="editor" hidden>
-        <h2 id="titulo-formulario"></h2><p id="ayuda"></p>
+        <h2 id="titulo-formulario"></h2><p id="ayuda"></p><div id="mensaje-formulario" class="mensaje" role="status" aria-live="polite" tabindex="-1"></div>
         <form id="formulario"><div id="campos" class="grid"></div>
             <button type="submit">Guardar operación</button><button type="button" id="cancelar">Cancelar</button>
         </form>
     </section>
     <section id="detalle" hidden>
-        <h2>Registro seleccionado</h2><div id="acciones" class="toolbar"></div><dl id="resumen"></dl>
-        <details><summary>Detalle del registro</summary><pre id="json"></pre></details>
+        <div class="encabezado-seccion"><h2>Detalle del registro</h2><button type="button" id="cerrar-detalle" class="secundario pequeno">Cerrar detalle</button></div><div id="acciones" class="toolbar"></div><dl id="resumen"></dl>
+        <details><summary>Datos adicionales</summary><pre id="json"></pre></details>
     </section>
 </main>
 </body>

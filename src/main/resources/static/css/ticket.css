@@ -9,5 +9,62 @@ th,td { text-align: right; padding: 4px 2px; }
 th:first-child,td:first-child { text-align: left; overflow-wrap: anywhere; }
 .total,.estado { font-weight: 700; }
 button { width: 100%; padding: 10px; margin-top: 12px; }
-@media print { main { width: 100%; margin: 0; padding: 0; } button { display: none; } }
+@media print { main { width: 74mm; max-width:100%; margin: 0; padding: 0; } button { display: none; } }
 @page { margin: 3mm; }
+.vista-comprobante { background:#f3efea; color:#26211c; font:12px/1.45 'Segoe UI',Arial,sans-serif; padding:28px 16px; }
+.vista-comprobante .papel-comprobante { width:min(80mm,100%); padding:20px 15px; margin:28px auto; background:white; border-top:3px solid #a65029; box-shadow:0 5px 25px #30201512; }
+.acciones-impresion { max-width:650px; margin:0 auto; display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:14px; }
+.acciones-impresion a { color:#884321; text-decoration:none; }
+.acciones-impresion a:first-child { margin-right:auto; }
+.acciones-impresion button,.acciones-impresion .descargar-pdf { width:auto; margin:0; border:1px solid #a65029; border-radius:7px; background:#a65029; color:white; padding:10px 14px; font:inherit; cursor:pointer; }
+.acciones-impresion .descargar-pdf { background:white; color:#884321; }
+.rubro-comprobante { display:block; text-align:center; font-size:9px; letter-spacing:1.2px; margin-bottom:8px; }
+.emisor-comprobante h1 { font-size:21px; line-height:1.2; margin-bottom:9px; }
+.emisor-comprobante p { font-size:11px; margin:4px 0; }
+.emisor-comprobante .ruc-comprobante { font-weight:700; margin:9px 0; }
+.numero-comprobante { text-align:center; border-block:1px dashed #66584d; padding:12px 0; margin:15px 0; }
+.numero-comprobante h2 { font-size:13px; margin:0 0 5px; letter-spacing:.5px; }
+.numero-comprobante strong { font-size:17px; letter-spacing:.6px; }
+.datos-emision { font-size:11px; gap:5px 8px; }
+.datos-emision dt { color:#65594f; }
+.cliente-comprobante { border-block:1px solid #e3ded7; padding:11px 0; margin:12px 0; }
+.cliente-comprobante > span { display:block; font-size:10px; text-transform:uppercase; color:#706052; }
+.cliente-comprobante strong { display:block; margin-top:4px; font-size:12px; }
+.cliente-comprobante p { text-align:left; font-size:11px; margin:4px 0 0; }
+.cliente-comprobante .documento-cliente { font-weight:700; font-size:13px; }
+.items-comprobante { font-size:10px; table-layout:fixed; border-block:1px dashed #66584d; }
+.items-comprobante th { font-size:9px; padding:8px 2px; }
+.items-comprobante th:first-child { width:43%; }
+.items-comprobante th:nth-child(2) { width:10%; }
+.items-comprobante th:nth-child(3) { width:22%; }
+.items-comprobante th:nth-child(4) { width:25%; }
+.items-comprobante td { padding:9px 2px; vertical-align:top; border-top:1px solid #eee8e0; overflow-wrap:anywhere; }
+.items-comprobante td:first-child { font-size:11px; }
+.items-comprobante small { display:block; font-size:9px; color:#75675b; }
+.totales-comprobante { gap:6px 8px; margin-top:15px; font-size:11px; }
+.totales-comprobante .total { border-top:1px solid #5b4c3f; font-size:16px; padding-top:9px; margin-top:3px; }
+.importe-letras { text-align:left; font-size:10px; padding:10px 0; border-block:1px dashed #66584d; margin-top:16px; }
+.pie-comprobante { margin-top:16px; }
+.pie-comprobante p { font-size:9px; margin:5px 0; }
+.pie-comprobante .agradecimiento { font-size:13px; font-weight:600; margin-bottom:10px; }
+.aviso-integridad,.estado-anulado { padding:7px; border:1px solid #a33; color:#922; font-weight:700; }
+@media print { .acciones-impresion { display:none!important; } .vista-comprobante { background:white; padding:0; color:black; } .vista-comprobante .papel-comprobante { width:74mm; max-width:100%; margin:0; padding:0; border:0; box-shadow:none; } .items-comprobante tr { break-inside:avoid; } .numero-comprobante,.emisor-comprobante,.totales-comprobante,.pie-comprobante { break-inside:avoid; } main button,main > p > a { display:none; } }
+
+.acciones-impresion label { display:flex; align-items:center; gap:7px; }
+.acciones-impresion select { font:inherit; border:1px solid #d6c7b8; background:white; border-radius:6px; padding:9px; }
+.vista-comprobante[data-formato=A4] .papel-comprobante { width:210mm; max-width:100%; min-height:260mm; padding:14mm; font-size:13px; }
+.vista-comprobante[data-formato=A4] .emisor-comprobante h1 { font-size:25px; }
+.vista-comprobante[data-formato=A4] :is(.emisor-comprobante p,.datos-emision,.cliente-comprobante p,.totales-comprobante,.importe-letras) { font-size:12px; }
+.vista-comprobante[data-formato=A4] .numero-comprobante { padding:18px; border:1px solid #9d8a79; }
+.vista-comprobante[data-formato=A4] .items-comprobante { font-size:12px; }
+.vista-comprobante[data-formato=A4] .items-comprobante :is(th,td:first-child) { font-size:12px; }
+.vista-comprobante[data-formato=A4] .totales-comprobante { width:60%; margin-left:auto; }
+.vista-comprobante[data-formato=A4] .pie-comprobante p { font-size:11px; }
+@media print {
+ .vista-comprobante[data-formato=TICKET] .papel-comprobante { width:74mm; page:ticket; }
+ .vista-comprobante[data-formato=A4] .papel-comprobante { width:184mm; max-width:100%; min-height:0; padding:0; page:hoja; }
+ .vista-comprobante[data-formato=A4] thead { display:table-header-group; }
+ @page hoja { size:A4; margin:13mm; }
+ @page ticket { margin:3mm; }
+}
+@media(max-width:600px){.vista-comprobante[data-formato=A4] .papel-comprobante{padding:18px;}.vista-comprobante[data-formato=A4] .totales-comprobante{width:100%;}}

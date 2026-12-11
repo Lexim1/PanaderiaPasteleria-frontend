@@ -9,7 +9,7 @@
 <body>
 <main>
     <h1 th:text="${ticket.negocio}"></h1>
-    <p th:text="|Ticket interno #${ticket.id}|"></p>
+    <p th:text="|Ticket de venta #${ticket.id}|"></p>
     <p th:if="${ticket.estado.name() != 'CONFIRMADA'}" class="estado" th:text="${ticket.estado}"></p>
     <dl>
         <dt>Fecha</dt><dd th:text="${#temporals.format(ticket.fecha, 'dd/MM/yyyy HH:mm')}"></dd>
@@ -23,20 +23,20 @@
         <tbody>
             <tr th:each="l : ${ticket.lineas}">
                 <td th:text="${l.producto}"></td><td th:text="${l.cantidad}"></td>
-                <td th:text="${#numbers.formatDecimal(l.precio, 1, 2)}"></td>
-                <td th:text="${#numbers.formatDecimal(l.subtotal, 1, 2)}"></td>
+                <td th:text="${#numbers.formatDecimal(l.precio,1,'COMMA',2,'POINT')}"></td>
+                <td th:text="${#numbers.formatDecimal(l.subtotal,1,'COMMA',2,'POINT')}"></td>
             </tr>
         </tbody>
     </table>
     <dl>
-        <dt>Subtotal</dt><dd th:text="|S/ ${#numbers.formatDecimal(ticket.subtotal, 1, 2)}|"></dd>
-        <dt>Descuento</dt><dd th:text="|S/ ${#numbers.formatDecimal(ticket.descuento, 1, 2)}|"></dd>
-        <dt>Impuesto</dt><dd th:text="|S/ ${#numbers.formatDecimal(ticket.impuesto, 1, 2)}|"></dd>
-        <dt class="total">Total</dt><dd class="total" th:text="|S/ ${#numbers.formatDecimal(ticket.total, 1, 2)}|"></dd>
+        <dt>Subtotal</dt><dd th:text="|S/ ${#numbers.formatDecimal(ticket.subtotal,1,'COMMA',2,'POINT')}|"></dd>
+        <dt>Descuento</dt><dd th:text="|S/ ${#numbers.formatDecimal(ticket.descuento,1,'COMMA',2,'POINT')}|"></dd>
+        <dt>Impuesto</dt><dd th:text="|S/ ${#numbers.formatDecimal(ticket.impuesto,1,'COMMA',2,'POINT')}|"></dd>
+        <dt class="total">Total</dt><dd class="total" th:text="|S/ ${#numbers.formatDecimal(ticket.total,1,'COMMA',2,'POINT')}|"></dd>
         <dt th:if="${ticket.recibido != null}">Recibido</dt>
-        <dd th:if="${ticket.recibido != null}" th:text="|S/ ${#numbers.formatDecimal(ticket.recibido, 1, 2)}|"></dd>
+        <dd th:if="${ticket.recibido != null}" th:text="|S/ ${#numbers.formatDecimal(ticket.recibido,1,'COMMA',2,'POINT')}|"></dd>
         <dt th:if="${ticket.vuelto != null}">Vuelto</dt>
-        <dd th:if="${ticket.vuelto != null}" th:text="|S/ ${#numbers.formatDecimal(ticket.vuelto, 1, 2)}|"></dd>
+        <dd th:if="${ticket.vuelto != null}" th:text="|S/ ${#numbers.formatDecimal(ticket.vuelto,1,'COMMA',2,'POINT')}|"></dd>
     </dl>
     <button id="imprimir" type="button">Imprimir ticket</button>
 </main>

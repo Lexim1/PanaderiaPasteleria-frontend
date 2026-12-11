@@ -6,10 +6,10 @@
   <title>Taller de producción · Panadería</title>
   <link rel="stylesheet" th:href="@{/css/tema.css}"><link rel="stylesheet" th:href="@{/css/panel.css}">
   <script defer th:src="@{/js/panel-api.js}"></script><script defer th:src="@{/js/taller.js}"></script>
-</head>
+<link rel="stylesheet" href="/css/negocio.css"></head>
 <body class="panel-layout" th:attr="data-rol=${navegacion.rol.name()}">
 <aside th:replace="~{fragmentos/panel :: menu}"></aside>
-<main class="panel-contenido">
+<main id="contenido-principal" class="panel-contenido">
     <div class="panel-titulo"><div><h1>Taller de producción</h1><p th:text="${navegacion.perfil}"></p></div>
         <div class="fila-acciones"><a th:href="@{/gestion(modulo=recetas)}">Consultar recetas</a>
             <button id="ver-planes" type="button" hidden>Planificar producción</button></div></div>

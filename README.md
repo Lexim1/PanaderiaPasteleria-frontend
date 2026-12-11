@@ -29,3 +29,7 @@ automáticamente estos recursos. En Linux usar `./mvnw install`.
 Las solicitudes web usan rutas del mismo origen (`/gestion/api`, `/superadmin/api`)
 y la protección CSRF del servidor. Los permisos y validaciones se comprueban en el backend.
 No se incluyen claves ni configuración de base de datos en este repositorio.
+
+## Interfaz actualizada
+
+Navegación por áreas con búsqueda, registro de pedidos dividido en cliente, productos y avisos, resumen de importes, preferencias de contacto, formatos de comprobante A4/80 mm y panel separado del distribuidor. Mi cuenta ya no exige verificación de correo.

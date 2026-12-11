@@ -1,27 +1,17 @@
-<!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-<body>
-<aside class="panel-menu" th:fragment="menu" th:attr="data-rol=${navegacion.rol.name()}" aria-label="Navegación del negocio">
-    <script defer th:src="@{/js/menu-panel.js}"></script>
-    <button class="menu-movil secundario" type="button" aria-expanded="false" aria-label="Abrir navegación">☰ Menú</button>
-    <a class="panel-marca" th:href="@{/dashboard}">
-        <strong th:text="${navegacion.empresa}">Panadería</strong>
-        <span th:text="${navegacion.perfil}">Perfil</span>
-    </a>
-    <nav aria-label="Módulos">
-        <div class="panel-grupo" th:each="grupo : ${navegacion.grupos}">
-            <strong th:text="${grupo.titulo}"></strong>
-            <a th:each="enlace : ${grupo.enlaces}" th:href="${enlace.ruta}" th:text="${enlace.titulo}"
-               th:attr="aria-current=${rutaActiva == enlace.ruta ? 'page' : null}"></a>
-        </div>
-    </nav>
-    <div class="panel-cuenta">
-        <span th:text="${navegacion.usuario}"></span>
-        <a th:href="@{/cambiar-clave}">Mi cuenta</a>
-        <form method="post" th:action="@{/logout}">
-            <button class="secundario pequeno" type="submit">Salir</button>
-        </form>
-    </div>
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"><body>
+<th:block th:fragment="menu">
+<script defer th:src="@{/js/menu-panel.js}"></script>
+<a class="saltar-contenido" href="#contenido-principal">Ir al contenido</a>
+<aside id="menu-negocio" class="panel-menu" th:attr="data-rol=${navegacion.rol.name()},data-usuario=${navegacion.usuario}" aria-label="Navegación del negocio">
+<a class="panel-marca" th:href="@{/dashboard}"><span class="marca-icono" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 21c-5-1-5-7-2-9L16 4c4-3 10-1 10 4 5 2 5 7 1 10l-12 9c-4 3-9-1-8-6Z"/><path d="m11 10 5 5m1-9 5 5M7 15l5 5"/></svg></span><span class="marca-texto"><strong th:text="${navegacion.empresa}">Mi panadería</strong><span>GESTIÓN DEL NEGOCIO</span></span></a>
+<nav class="navegacion-principal" aria-label="Módulos"><div class="panel-grupo" th:each="grupo : ${navegacion.grupos}">
+<a th:each="enlace : ${grupo.enlaces}" th:href="${enlace.ruta}" th:text="${enlace.titulo}" th:attr="aria-current=${rutaActiva == enlace.ruta ? 'page' : null}"></a>
+</div></nav>
+<div id="secciones-disponibles" hidden><div th:each="grupo:${navegacion.catalogo}" th:attr="data-area=${grupo.area}"><a th:each="e:${grupo.enlaces}" th:href="${e.ruta}" th:text="${e.titulo}"></a></div></div>
+<div class="panel-cuenta"><span th:text="${navegacion.usuario}"></span><a th:href="@{/cambiar-clave}" th:text="${navegacion.perfil}">Mi cuenta</a><form method="post" th:action="@{/logout}"><button class="secundario" type="submit">Salir</button></form></div>
 </aside>
-</body>
-</html>
+<header class="panel-barra"><button class="menu-movil secundario" type="button" aria-controls="menu-negocio" aria-expanded="false" aria-label="Abrir navegación">☰</button><span class="barra-empresa" th:text="${navegacion.empresa}"></span><span class="barra-fecha"></span><button id="abrir-buscador" class="busqueda-atajo" type="button" aria-label="Buscar una sección">⌕ <span>Buscar sección · Ctrl K</span></button><span class="panel-avatar" aria-hidden="true">AD</span></header>
+<div class="fondo-menu" aria-hidden="true"></div>
+<dialog id="buscar-modulos" class="buscador-modulos" aria-label="Buscar una sección"><input id="buscar-modulo-texto" type="search" placeholder="¿Qué necesitas hacer?" aria-label="Nombre de la sección" autocomplete="off"><div id="buscar-modulo-resultados" class="buscador-resultados"></div><div class="buscador-pie"><span>Solo se muestran tus secciones habilitadas</span><button id="cerrar-buscador" type="button" class="secundario pequeno">Cerrar</button></div></dialog>
+</th:block></body></html>

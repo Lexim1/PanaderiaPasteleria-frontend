@@ -1,8 +1,10 @@
 'use strict';
 const q = ui.q;
 let datos;
+let documentosPos = {habilitado:false,puedeCrearCliente:false,series:[]};
 let cotizacion;
 let stockPorAlmacen;
+let estadoStock='pendiente';
 let revisionStock = 0;
 const stock = p => stockPorAlmacen == null ? p.stock : stockPorAlmacen[p.id] ?? 0;
 let firmaCotizacion;
@@ -31,6 +33,7 @@ function formularioCotizacion() {
 }
 
 function cargarOpciones() {
+    const sucursalAnterior=q('#sucursal').value,almacenAnterior=q('#almacen').value,medioAnterior=q('#medio').value;
     ui.opciones(q('#sucursal'), datos.sucursales, 'Seleccionar sucursal');
     ui.opciones(q('#medio'), datos.medios, 'Seleccionar medio');
     ui.opciones(q('#cliente'), datos.clientes.map(c => ({
@@ -39,23 +42,29 @@ function cargarOpciones() {
     ui.opciones(q('#categoria'), [...new Set(datos.productos.map(p => p.categoria).filter(Boolean))]
         .sort().map(nombre => ({id: nombre, nombre})), 'Todas las categorías');
     if (datos.sucursales.length === 1) q('#sucursal').value = datos.sucursales[0].id;
+    if(datos.sucursales.some(s=>String(s.id)===sucursalAnterior))q('#sucursal').value=sucursalAnterior;
     if (datos.medios.length === 1) q('#medio').value = datos.medios[0].id;
+    if(datos.medios.some(m=>String(m.id)===medioAnterior))q('#medio').value=medioAnterior;
     q('#campo-descuento').hidden = !datos.permiteDescuento;
     q('#administrar-caja').hidden = !datos.controlaCaja;
-    actualizarSucursal();
+    actualizarSucursal(almacenAnterior);
     actualizarPago();
+    actualizarComprobante();
 }
 
-function actualizarSucursal() {
+function actualizarSucursal(almacenAnterior) {
     const sucursalId = ui.id(q('#sucursal').value);
     const almacenes = datos.almacenes.filter(a => a.sucursalId === sucursalId);
     ui.opciones(q('#almacen'), almacenes, 'Almacén de la sucursal');
     q('#campo-almacen').hidden = almacenes.length === 0;
     if (almacenes.length === 1) q('#almacen').value = almacenes[0].id;
+    if(almacenes.some(a=>String(a.id)===almacenAnterior))q('#almacen').value=almacenAnterior;
+    q('#almacen').required=almacenes.length>0;
     const cajas = datos.cajas.filter(c => c.sucursalId === sucursalId);
     ui.opciones(q('#caja'), cajas, 'Seleccionar caja');
     if (cajas.length === 1) q('#caja').value = cajas[0].id;
     actualizarPago();
+    actualizarComprobante();
 }
 
 function actualizarPago() {
@@ -64,8 +73,9 @@ function actualizarPago() {
     const efectivo = Boolean(medio?.efectivo) && !credito;
     q('#campo-medio').hidden=credito;q('#medio').required=!credito;
     q('#campo-vencimiento').hidden=!credito;q('#vencimiento').required=credito;
-    q('#cliente').required=credito;
-    q('#confirmar-cobro').textContent=credito?'Registrar crédito':'Cobrar';
+    q('#cliente').required=credito || ['BOLETA_DNI','FACTURA'].includes(q('#tipo-comprobante').value);
+    q('#confirmar-cobro').textContent=credito?'Registrar crédito y comprobante':documentosPos.habilitado?'Cobrar y emitir':'Registrar cobro';
+    q('#aviso-caja').hidden = !(efectivo && datos.controlaCaja && !Array.from(q('#caja').options).some(o=>o.value));
     q('#campo-caja').hidden = !(efectivo && datos.controlaCaja);
     q('#caja').required = !q('#campo-caja').hidden;
     q('#campo-recibido').hidden = !efectivo;
@@ -78,6 +88,7 @@ function actualizarPago() {
     q('#etiqueta-vuelto').hidden = !efectivo;
     q('#vuelto').hidden = !efectivo;
     const recibido = Number(q('#recibido').value);
+    q('#recibido').min = String(cotizacion?.total || 0.01);
     q('#vuelto').textContent = efectivo && cotizacion && recibido >= cotizacion.total
         ? ui.moneda(recibido - cotizacion.total) : '—';
 }
@@ -86,15 +97,17 @@ async function cargarStock() {
     const id = q('#sucursal').value;
     const almacenId = q('#almacen').value;
     const consulta = ++revisionStock;
-    stockPorAlmacen = null;
-    if (!id) { dibujarCatalogo(); return; }
+    stockPorAlmacen = {};estadoStock='pendiente';dibujarCatalogo();
+    if (!id || q('#almacen').required&&!almacenId) {q('#estado-ubicacion').textContent='Selecciona la sucursal y el almacén antes de agregar productos.';return;}
+    estadoStock='cargando';q('#estado-ubicacion').textContent='Consultando las existencias de esta ubicación…';
     try {
         const s = await ui.api('pos/stock?sucursalId='+id+(almacenId?'&almacenId='+almacenId:''));
         if (consulta !== revisionStock) return;
         stockPorAlmacen = s;
+        estadoStock='listo';q('#estado-ubicacion').textContent=carrito.size?'Vacía la venta para cambiar de ubicación.':'Las existencias corresponden a la ubicación seleccionada.';
     } catch(e) {
         if (consulta !== revisionStock) return;
-        stockPorAlmacen = {};
+        stockPorAlmacen = {};estadoStock='error';q('#estado-ubicacion').textContent='No se pudo consultar el inventario. Vuelve a seleccionar la ubicación.';
         ui.mensaje(e.message,true);
     }
     dibujarCatalogo();
@@ -105,6 +118,7 @@ function dibujarCatalogo() {
     const categoria = q('#categoria').value;
     const lista = datos.productos.filter(p => (!categoria || p.categoria === categoria)
         && ui.textoBusqueda(p.etiqueta + ' ' + p.codigo).includes(texto));
+    q('#continuar-pago').disabled = !carrito.size || Boolean(cobroPendiente) || !datos.puedeCobrar;
     q('#contador-productos').textContent = lista.length + ' productos';
     const rejilla = q('#catalogo-pos');
     rejilla.replaceChildren();
@@ -112,11 +126,11 @@ function dibujarCatalogo() {
         const tarjeta = ui.node('article', null, 'producto-tarjeta');
         const agregar = ui.node('button', 'Agregar');
         agregar.type = 'button';
-        agregar.disabled = !datos.puedeCobrar || stock(producto) <= (carrito.get(producto.id) ?? 0) || Boolean(cobroPendiente);
+        agregar.disabled = estadoStock!=='listo'||!datos.puedeCobrar || stock(producto) <= (carrito.get(producto.id) ?? 0) || Boolean(cobroPendiente);
         agregar.setAttribute('aria-label', 'Agregar ' + producto.etiqueta);
         agregar.onclick = () => cambiarCantidad(producto, 1);
         tarjeta.append(ui.imagen(producto), ui.node('strong', producto.etiqueta),
-            ui.node('small', producto.codigo + ' · Disponible ' + stock(producto)),
+            ui.node('small', producto.codigo + (estadoStock==='listo'?' · Disponible '+stock(producto):' · Elige ubicación')),
             ui.node('strong', ui.moneda(producto.precio)), agregar);
         rejilla.append(tarjeta);
     }
@@ -135,9 +149,12 @@ function cambiarCantidad(producto, diferencia) {
 }
 
 function dibujarCarrito() {
+    for(const selector of ['#sucursal','#almacen'])q(selector).disabled=carrito.size>0||Boolean(cobroPendiente);
+    if(estadoStock==='listo')q('#estado-ubicacion').textContent=carrito.size?'Vacía la venta para cambiar de ubicación.':'Las existencias corresponden a la ubicación seleccionada.';
     const lista = q('#carrito');
     lista.replaceChildren();
     q('#carrito-vacio').hidden = carrito.size > 0;
+    q('#unidades-carrito').textContent = [...carrito.values()].reduce((a,b)=>a+b,0) + ' unid.';
     q('#vaciar').disabled = carrito.size === 0 || Boolean(cobroPendiente);
     for (const [id, cantidad] of carrito) {
         const p = datos.productos.find(producto => producto.id === id);
@@ -154,7 +171,7 @@ function dibujarCarrito() {
         restar.onclick = () => cambiarCantidad(p, -1);
         sumar.onclick = () => cambiarCantidad(p, 1);
         acciones.append(restar, ui.node('strong', cantidad), sumar);
-        fila.append(ui.node('strong', p.etiqueta), ui.node('small', ui.moneda(p.precio) + ' por unidad'), acciones);
+        fila.append(ui.node('strong', p.etiqueta), ui.node('small', ui.moneda(p.precio) + ' / '+(p.unidadVenta||'unidad')), acciones);
         lista.append(fila);
     }
 }
@@ -165,12 +182,14 @@ function mostrarTotal() {
     q('#impuesto').textContent = cotizacion ? ui.moneda(cotizacion.impuesto) : '—';
     q('#descuento-total').textContent = cotizacion ? ui.moneda(cotizacion.descuento) : '—';
     q('#total').textContent = cotizacion ? ui.moneda(cotizacion.total) : '—';
-    q('#confirmar-cobro').disabled = !datos?.puedeCobrar || !cotizacion || Boolean(cobroPendiente);
+    q('#total-carrito').textContent = cotizacion ? ui.moneda(cotizacion.total) : carrito.size ? 'Por confirmar' : 'S/ 0.00';
+    q('#confirmar-cobro').disabled = !datos?.puedeCobrar || !cotizacion || Boolean(cobroPendiente) || (documentosPos.habilitado && !q('#serie').value);
     actualizarPago();
 }
 
 function pedirCotizacion() {
     clearTimeout(temporizador);
+    ui.mensaje('');
     const miRevision = ++revision;
     cotizacion = null;
     mostrarTotal();
@@ -182,7 +201,6 @@ function pedirCotizacion() {
             if (miRevision !== revision) return;
             cotizacion = resultado;
             firmaCotizacion = JSON.stringify(carritoActual);
-            ui.mensaje('');
             mostrarTotal();
         } catch (e) {
             if (miRevision === revision) ui.mensaje(e.message, true);
@@ -211,7 +229,9 @@ async function enviarCobro() {
     reintentar.disabled = true;
     let ticket;
     try {
-        ticket = await ui.api('pos/cobrar', 'POST', cobroPendiente);
+        const resultado = await ui.api(cobroPendiente.cobro ? 'pos/confirmar' : 'pos/cobrar', 'POST', cobroPendiente);
+        ticket = resultado.venta || resultado;
+        mostrarDocumento(resultado.documento);
     } catch (e) {
         if (e.status >= 400 && e.status < 500 && e.status !== 401) {
             guardarPendiente(null);
@@ -233,7 +253,8 @@ async function enviarCobro() {
     q('#ticket-confirmado').textContent = 'Venta #' + ticket.id + ' registrada · ' + ui.moneda(ticket.total) + '. ';
     q('#ticket-enlace').href = '/pos/ticket/' + ticket.id;
     q('#ticket-listo').hidden = false;
-    prepararBoleta(ticket.id);
+    q('#ticket-listo').scrollIntoView({behavior:'smooth',block:'start'});
+    mostrarPaso(false);
     pedirCotizacion();
     bloquearEdicion();
     try {
@@ -246,31 +267,6 @@ async function enviarCobro() {
     }
 }
 
-async function prepararBoleta(ventaId) {
-    let box=q('#boleta-venta');
-    if(!box){box=ui.node('div');box.id='boleta-venta';q('#ticket-listo').append(box);}
-    box.replaceChildren();
-    try {
-        const series=(await ui.api('series')).filter(s=>s.activo&&s.tipo==='BOLETA'&&s.sucursal?.id===Number(q('#sucursal').value));
-        if(!series.length){box.append(ui.node('p','Para emitir la boleta, el administrador debe habilitar una serie de esta sucursal.'));return;}
-        const label=ui.node('label','Serie de boleta '),select=ui.node('select');
-        for(const s of series)select.append(new Option(s.serie,s.id));label.append(select);
-        const boton=ui.node('button','Emitir boleta');boton.type='button';
-        const estado=ui.node('p');estado.setAttribute('role','status');
-        box.append(label,boton,estado);
-        boton.onclick=async()=>{
-            boton.disabled=true;
-            try{
-                const d=await ui.api('comprobantes/boleta','POST',{ventaId,serieId:Number(select.value)});
-                box.replaceChildren(ui.node('p',d.numero+' · '+d.aviso));
-                for(const [texto,url]of [['Ver / imprimir boleta','/comprobantes/'+d.id+'/imprimir'],['Descargar PDF','/gestion/api/comprobantes/'+d.id+'/pdf']]){
-                    const a=ui.node('a',texto);a.href=url;a.target='_blank';a.rel='noopener';a.style.marginRight='1rem';box.append(a);
-                }
-            }catch(e){estado.textContent=e.message;boton.disabled=false;}
-        };
-    }catch(e){box.append(ui.node('p','El cobro quedó registrado. La emisión de boletas requiere acceso a Facturación: '+e.message));}
-}
-
 q('#cobro').addEventListener('submit', e => {
     e.preventDefault();
     const d = formularioCotizacion();
@@ -278,13 +274,13 @@ q('#cobro').addEventListener('submit', e => {
     const medio = datos.medios.find(m => m.id === ui.id(q('#medio').value));
     const credito=q('#credito').checked;
     if (!medio && !credito) return;
-    guardarPendiente({
+    guardarPendiente({tipo:q('#tipo-comprobante').value, serieId:ui.id(q('#serie').value), cobro:{
         carrito: d, solicitudId: uuid(), clienteId: ui.id(q('#cliente').value), medioId: credito?null:medio.id,
         cajaId: !credito && medio.efectivo ? ui.id(q('#caja').value) : null, referencia: credito?null:q('#referencia').value.trim() || null,
         motivoDescuento: q('#motivo').value.trim() || null, totalEsperado: cotizacion.total,
         efectivoRecibido: !credito && medio.efectivo ? Number(q('#recibido').value) : null,
         credito, vencimiento: credito?q('#vencimiento').value:null
-    });
+    }});
     bloquearEdicion();
     enviarCobro();
 });
@@ -298,9 +294,9 @@ q('#recibido').oninput = actualizarPago;
 q('#descuento').oninput = pedirCotizacion;
 q('#cliente').onchange=pedirCotizacion;
 q('#cupon').oninput=pedirCotizacion;
-q('#credito').onchange=actualizarPago;
+q('#credito').onchange=()=>{if(q('#credito').checked && q('#tipo-comprobante').value==='BOLETA_SIMPLE')q('#tipo-comprobante').value='BOLETA_DNI';actualizarComprobante();actualizarPago();pedirCotizacion();};
 q('#vaciar').onclick = () => { carrito.clear(); dibujarCarrito(); dibujarCatalogo(); pedirCotizacion(); };
-q('#volver-pos').onclick = () => { q('#historial').hidden = true; q('#pos-operacion').hidden = false; };
+q('#volver-pos').onclick = () => { q('#historial').hidden = true; q('#pos-operacion').hidden = false;q('#ubicacion-pos').hidden=false; };
 q('#ver-historial').onclick = e => ui.ejecutar(async () => {
     const historial = await ui.api('pos/ventas');
     const cuerpo = q('#ventas-recientes');
@@ -327,10 +323,12 @@ q('#ver-historial').onclick = e => ui.ejecutar(async () => {
     }
     q('#historial').hidden = false;
     q('#pos-operacion').hidden = true;
+    q('#ubicacion-pos').hidden=true;
 }, e.currentTarget);
 
 ui.ejecutar(async () => {
-    datos = await ui.api('pos/datos');
+    [datos,documentosPos] = await Promise.all([ui.api('pos/datos'),ui.api('pos/comprobantes')]);
+    if(!documentosPos.habilitado){q('#tipo-comprobante').replaceChildren(new Option('Ticket de venta','SOLO_TICKET'));}
     cargarOpciones();
         await cargarStock();
     bloquearEdicion();
@@ -338,3 +336,78 @@ ui.ejecutar(async () => {
     else if (!datos.puedeCobrar) ui.mensaje("Tu permiso para el POS es de consulta.");
     else if (!datos.sucursales.length || !datos.medios.length) ui.mensaje('Configura una sucursal y un medio de pago antes de cobrar.');
 });
+
+function mostrarPaso(pago) {
+    q('#paso-cobro').hidden=!pago;
+    q('#carrito-pie').hidden=pago;
+    q('#paso-carrito-etiqueta').toggleAttribute('aria-current',!pago);
+    q('#paso-pago-etiqueta').toggleAttribute('aria-current',pago);
+    q('#paso-carrito-etiqueta').setAttribute('aria-current',pago?'false':'step');
+    q('#paso-pago-etiqueta').setAttribute('aria-current',pago?'step':'false');
+}
+function filtrarClientes() {
+    const tipo=q('#tipo-comprobante').value;
+    const texto=ui.textoBusqueda(q('#buscar-cliente').value);
+    const validos=datos.clientes.filter(c=>(tipo==='FACTURA'?/^\d{11}$/.test(c.documento||''):tipo==='BOLETA_DNI'?/^\d{8}$/.test(c.documento||''):true)
+        && ui.textoBusqueda(c.nombre+' '+(c.documento||'')).includes(texto));
+    ui.opciones(q('#cliente'),validos.map(c=>({id:c.id,nombre:c.nombre+(c.documento?' · '+c.documento:'')})),
+        tipo==='SOLO_TICKET'?'Público general':'Seleccionar cliente');
+}
+function actualizarComprobante() {
+    if(!datos)return;
+    const tipo=q('#tipo-comprobante').value;
+    const simple=tipo==='BOLETA_SIMPLE';
+    q('#campo-cliente').hidden=simple;
+    if(simple) q('#cliente').value='';
+    else filtrarClientes();
+    q('#nuevo-cliente').hidden=!documentosPos.puedeCrearCliente;
+    q('#campo-serie').hidden=!documentosPos.habilitado;
+    q('#serie').required=documentosPos.habilitado;
+    const series=documentosPos.series.filter(x=>x.sucursalId===ui.id(q('#sucursal').value)&&x.tipo===(tipo==='FACTURA'?'FACTURA':'BOLETA'));
+    ui.opciones(q('#serie'),series,'Seleccionar serie');
+    if(series.length===1)q('#serie').value=series[0].id;
+    q('#aviso-comprobante').textContent=!documentosPos.habilitado?'La facturación no está habilitada para tu perfil. Se generará un ticket de venta.':
+        !q('#sucursal').value?'Selecciona una sucursal para cargar sus series.':
+        !series.length?'No hay una serie activa para este comprobante en la sucursal. El administrador puede registrarla en Series.':
+        simple?'Consumidor final, sin DNI. Para importes mayores a S/ 700 selecciona un cliente identificado.':
+        tipo==='FACTURA'?'Factura para un cliente con RUC de 11 dígitos y razón social.':'Boleta identificada con nombre completo y DNI de 8 dígitos.';
+    actualizarPago();
+    mostrarTotal();
+}
+function mostrarDocumento(d) {
+    q('#documento-enlace').hidden=q('#documento-pdf').hidden=!d;
+    q('#documento-estado').textContent=d?d.numero+' · No enviado a SUNAT.':'Ticket de venta registrado.';
+    if(d){q('#documento-enlace').href='/comprobantes/'+d.id+'/imprimir';q('#documento-pdf').href='/gestion/api/comprobantes/'+d.id+'/pdf';}
+}
+q('#tipo-comprobante').onchange=()=>{q('#buscar-cliente').value='';q('#cliente').value='';if(q('#tipo-comprobante').value==='BOLETA_SIMPLE')q('#credito').checked=false;actualizarComprobante();pedirCotizacion();};
+q('#serie').onchange=mostrarTotal;
+q('#buscar-cliente').oninput=filtrarClientes;
+q('#continuar-pago').onclick=()=>{mostrarPaso(true);actualizarComprobante();};
+q('#volver-carrito').onclick=()=>mostrarPaso(false);
+for(const [nombre,valor] of [['Exacto',null],['S/ 10',10],['S/ 20',20],['S/ 50',50],['S/ 100',100]]) {
+    const b=ui.node('button',nombre);b.type='button';b.onclick=()=>{q('#recibido').value=valor??cotizacion?.total??'';actualizarPago();};q('#efectivo-rapido').append(b);
+}
+q('#nuevo-cliente').onclick=()=>{
+    q('#form-cliente').reset();ui.mensaje('',false,'#aviso-cliente');
+    const factura=q('#tipo-comprobante').value==='FACTURA',input=q('#cliente-documento');
+    input.pattern=factura?'[0-9]{11}':'[0-9]{8}';input.minLength=input.maxLength=factura?11:8;
+    input.placeholder=factura?'RUC de 11 dígitos':'DNI de 8 dígitos';q('#dialogo-cliente').showModal();input.focus();
+};
+q('#cerrar-cliente').onclick=()=>q('#dialogo-cliente').close();
+q('#consultar-documento').onclick=e=>ui.ejecutar(async()=>{
+    const f=q('#form-cliente'),doc=q('#cliente-documento');
+    if(!doc.reportValidity())return;
+    const d=await ui.api('consulta-documento/'+encodeURIComponent(doc.value.trim()));
+    f.elements.nombre.value=d.nombre||'';f.elements.direccion.value=d.direccion||'';
+    ui.mensaje('Datos encontrados. Revísalos antes de guardar.',false,'#aviso-cliente');
+},e.currentTarget,'#aviso-cliente');
+q('#form-cliente').onsubmit=e=>{
+    e.preventDefault();
+    ui.ejecutar(async()=>{
+        const f=e.target;
+        const c=await ui.api('clientes','POST',{nombre:f.elements.nombre.value.trim(),documento:f.elements.documento.value.trim(),
+            direccion:f.elements.direccion.value.trim(),contacto:f.elements.contacto.value.trim(),activo:true});
+        datos.clientes.push(c);q('#buscar-cliente').value='';filtrarClientes();q('#cliente').value=c.id;
+        q('#dialogo-cliente').close();pedirCotizacion();
+    },e.target.querySelector('[type=submit]'),'#aviso-cliente');
+};

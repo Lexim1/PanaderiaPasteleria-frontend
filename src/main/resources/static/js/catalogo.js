@@ -11,10 +11,17 @@ async function cargar() {
     if (admin) {const configuracion=await ui.api('configuracion');categorias=configuracion.filter(c=>c.activo&&c.tipo==='CATEGORIA');unidades=configuracion.filter(c=>c.activo&&c.tipo==='UNIDAD');}
     const nombres = [...new Set(productos.map(p => p.categoria).filter(Boolean))].sort();
     ui.opciones(q('#categoria'), nombres.map(nombre => ({id: nombre, nombre})), 'Todas las categorías');
+    const resumen=q('#catalogo-resumen');resumen.replaceChildren();
+    for(const [valor,texto] of [[productos.length,'productos y presentaciones'],[productos.filter(p=>p.activo).length,'activos'],[productos.filter(p=>p.activo&&p.stock<=0).length,'sin existencias']]){
+        const dato=ui.node('span');dato.append(ui.node('strong',valor),document.createTextNode(texto));resumen.append(dato);
+    }
+    const chips=q('#category-chips');chips.replaceChildren();
+    for(const nombre of ['',...nombres]){const b=ui.node('button',nombre||'Todo el catálogo');b.type='button';b.dataset.categoria=nombre;b.setAttribute('aria-pressed',String(q('#categoria').value===nombre));b.onclick=()=>{q('#categoria').value=nombre;renderizar();};chips.append(b);}
     renderizar();
 }
 
 function renderizar() {
+    q('#category-chips').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.categoria===q('#categoria').value)));
     const filtro = ui.textoBusqueda(q('#buscar').value);
     const categoria = q('#categoria').value;
     const rejilla = q('#productos');
@@ -37,11 +44,14 @@ function renderizar() {
             const enlace = ui.node('a', 'Editar código y precio');
             enlace.href = '/productos/' + p.id + '/editar';
             tarjeta.append(enlace, boton('Editar ficha y foto', () => ficha(p)));
-            if (p.activo && !p.padreId) tarjeta.append(boton('Agregar presentación', () => variante(p)));
+            if (p.activo && !p.padreId) {
+                if(categorias.some(c=>c.id===p.categoriaId))tarjeta.append(boton('Agregar presentación', () => variante(p)));
+                else tarjeta.append(ui.node('small','Reactive o cambie la categoría antes de agregar presentaciones.'));
+            }
         }
         rejilla.append(tarjeta);
     }
-    if (!lista.length) rejilla.append(ui.node('p', 'No se encontraron productos.'));
+    if (!lista.length) rejilla.append(ui.node('p', 'No hay productos que coincidan con la búsqueda. Prueba otra categoría o nombre.'));
 }
 
 function boton(etiqueta, accion) {
@@ -56,7 +66,7 @@ function ficha(p) {
     q('#form-ficha').reset();
     q('#titulo-ficha').textContent = p.etiqueta;
     ui.mensaje('', false, '#aviso-ficha');
-    ui.opciones(q('#ficha-categoria'), categorias.concat(p.categoriaId&&!categorias.some(c=>c.id===p.categoriaId)?[{id:p.categoriaId,nombre:p.categoria+' (actual)'}]:[]), 'Seleccione una categoría');q('#ficha-categoria').required=true;
+    ui.opciones(q('#ficha-categoria'), categorias.concat(p.categoriaId&&!categorias.some(c=>c.id===p.categoriaId)?[{id:p.categoriaId,nombre:p.categoria+' (inactiva · actual)'}]:[]), 'Seleccione una categoría');q('#ficha-categoria').required=true;
     q('#ficha-categoria').value = p.categoriaId ?? '';
     q('#descripcion').value = p.descripcion ?? '';
     q('#alergenos').value = p.alergenos ?? '';

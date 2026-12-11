@@ -6,24 +6,25 @@
     <title>Catálogo · Panadería</title>
     <link rel="stylesheet" th:href="@{/css/tema.css}"><link rel="stylesheet" th:href="@{/css/panel.css}">
     <script defer th:src="@{/js/panel-api.js}"></script><script defer th:src="@{/js/catalogo.js}"></script>
-</head>
+<link rel="stylesheet" href="/css/negocio.css"></head>
 <body class="panel-layout" th:attr="data-admin=${navegacion.rol.name() == 'ADMIN'}">
 <aside th:replace="~{fragmentos/panel :: menu}"></aside>
-<main class="panel-contenido">
+<main id="contenido-principal" class="panel-contenido">
     <div class="panel-titulo">
-        <h1>Catálogo de productos</h1>
+        <div><h1>Catálogo de productos</h1><p>Tus panes, pasteles y presentaciones, organizados en un solo lugar.</p></div>
         <div class="fila-acciones" th:if="${navegacion.rol.name() == 'ADMIN'}">
             <a th:href="@{/gestion(modulo=categorias)}">Administrar categorías</a>
             <a class="boton" th:href="@{/productos/nuevo}">Nuevo producto</a>
         </div>
     </div>
-    <div id="aviso" class="mensaje" role="status" aria-live="polite"></div>
+    <div class="mensaje" th:if="${ok}" th:text="${ok}" role="status"></div><div id="aviso" class="mensaje" role="status" aria-live="polite"></div>
     <section>
+        <div id="catalogo-resumen" class="catalogo-resumen"></div>
         <div class="filtros-panel">
             <label>Buscar<input id="buscar" type="search" placeholder="Nombre, código o presentación"></label>
             <label>Categoría<select id="categoria"></select></label>
         </div>
-        <p id="conteo" class="nota"></p>
+        <div id="category-chips" class="fichas-categoria" aria-label="Filtrar por categoría"></div><p id="conteo" class="nota"></p>
         <div id="productos" class="rejilla-productos"></div>
     </section>
     <dialog id="ficha">
