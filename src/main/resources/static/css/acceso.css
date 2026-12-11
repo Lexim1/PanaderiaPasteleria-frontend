@@ -1,1 +1,154 @@
-*{box-sizing:border-box}body{margin:0;background:#fcf8f3;color:#3b3028;font-family:"Segoe UI",system-ui,sans-serif}.acceso-layout{display:grid;grid-template-columns:1fr 1fr;min-height:100dvh;max-width:none;padding:0;margin:0}.acceso-presentacion{background:#efe0cb;display:flex;flex-direction:column;justify-content:space-between;padding:48px clamp(30px,6vw,100px);color:#6e4f34}.acceso-marca{font-size:11px;letter-spacing:.18em;font-weight:700}.acceso-presentacion svg{width:210px;transform:rotate(-8deg);margin-left:-20px}.acceso-presentacion h2{font-family:Georgia,serif;font-size:44px;font-weight:400;line-height:1.2;color:#6e4f34}.acceso-presentacion p{font-size:14px;line-height:1.8;color:#9c7d5c}.acceso-presentacion small{font-size:10px;color:#a1876b}.acceso-formulario{display:grid;place-items:center;padding:48px 32px}.acceso-formulario>div{width:min(100%,350px)}.acceso-ceja{font-size:9px;letter-spacing:.14em;color:#b08d6b;font-weight:650}.acceso-formulario h1{font-size:30px;letter-spacing:-1px;color:#3b3028;margin:12px 0}.acceso-formulario p{font-size:12px;color:#9b8c80;margin-bottom:28px}.acceso-formulario form{display:grid;gap:10px}.acceso-formulario label{font-size:12px;font-weight:600;color:#7c6654;margin-top:7px}.acceso-formulario input{width:100%;border:1px solid #e2d7ca;border-radius:8px;min-height:46px;padding:12px;font:inherit;font-size:13px;background:white;color:#4b3b2c}.acceso-formulario input:focus{outline:3px solid #d6a77c33;border-color:#bc8f6b}.acceso-formulario button{margin:12px 0 0;background:#a65029;color:white;font-size:13px;min-height:46px;border:0;border-radius:8px}.acceso-formulario button:hover{background:#7d3c20}.acceso-formulario a{color:#a27855;font-size:11px;text-align:center;margin:10px 0 20px}.acceso-formulario small{color:#ae9f91;display:block;font-size:10px;text-align:center;line-height:1.7}.acceso-error,.acceso-nota{background:#faeee8;border:1px solid #e6c5b6;color:#9c4a32;padding:12px;border-radius:8px;font-size:12px}@media(max-width:760px){.acceso-layout{grid-template-columns:1fr}.acceso-presentacion{min-height:180px;padding:26px}.acceso-presentacion>div{display:none}.acceso-presentacion small{margin-top:32px}.acceso-formulario{padding:38px 24px;align-items:start}}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #fcf8f3;
+  color: #3b3028;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+.acceso-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100dvh;
+  max-width: none;
+  padding: 0;
+  margin: 0;
+}
+.acceso-presentacion {
+  background: #efe0cb;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 48px clamp(30px, 6vw, 100px);
+  color: #6e4f34;
+}
+.acceso-marca {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  font-weight: 700;
+}
+.acceso-presentacion svg {
+  width: 210px;
+  transform: rotate(-8deg);
+  margin-left: -20px;
+}
+.acceso-presentacion h2 {
+  font-family: Georgia, serif;
+  font-size: 44px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: #6e4f34;
+}
+.acceso-presentacion p {
+  font-size: 14px;
+  line-height: 1.8;
+  color: #9c7d5c;
+}
+.acceso-presentacion small {
+  font-size: 10px;
+  color: #a1876b;
+}
+.acceso-formulario {
+  display: grid;
+  place-items: center;
+  padding: 48px 32px;
+}
+.acceso-formulario > div {
+  width: min(100%, 350px);
+}
+.acceso-ceja {
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: #b08d6b;
+  font-weight: 650;
+}
+.acceso-formulario h1 {
+  font-size: 30px;
+  letter-spacing: -1px;
+  color: #3b3028;
+  margin: 12px 0;
+}
+.acceso-formulario p {
+  font-size: 12px;
+  color: #9b8c80;
+  margin-bottom: 28px;
+}
+.acceso-formulario form {
+  display: grid;
+  gap: 10px;
+}
+.acceso-formulario label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #7c6654;
+  margin-top: 7px;
+}
+.acceso-formulario input {
+  width: 100%;
+  border: 1px solid #e2d7ca;
+  border-radius: 8px;
+  min-height: 46px;
+  padding: 12px;
+  font: inherit;
+  font-size: 13px;
+  background: white;
+  color: #4b3b2c;
+}
+.acceso-formulario input:focus {
+  outline: 3px solid #d6a77c33;
+  border-color: #bc8f6b;
+}
+.acceso-formulario button {
+  margin: 12px 0 0;
+  background: #a65029;
+  color: white;
+  font-size: 13px;
+  min-height: 46px;
+  border: 0;
+  border-radius: 8px;
+}
+.acceso-formulario button:hover {
+  background: #7d3c20;
+}
+.acceso-formulario a {
+  color: #a27855;
+  font-size: 11px;
+  text-align: center;
+  margin: 10px 0 20px;
+}
+.acceso-formulario small {
+  color: #ae9f91;
+  display: block;
+  font-size: 10px;
+  text-align: center;
+  line-height: 1.7;
+}
+.acceso-error,
+.acceso-nota {
+  background: #faeee8;
+  border: 1px solid #e6c5b6;
+  color: #9c4a32;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+@media (max-width: 760px) {
+  .acceso-layout {
+    grid-template-columns: 1fr;
+  }
+  .acceso-presentacion {
+    min-height: 180px;
+    padding: 26px;
+  }
+  .acceso-presentacion > div {
+    display: none;
+  }
+  .acceso-presentacion small {
+    margin-top: 32px;
+  }
+  .acceso-formulario {
+    padding: 38px 24px;
+    align-items: start;
+  }
+}

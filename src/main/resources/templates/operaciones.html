@@ -1,24 +1,69 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="csrf" th:content="${_csrf.token}"><meta name="csrf-header" th:content="${_csrf.headerName}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="csrf" th:content="${_csrf.token}" />
+    <meta name="csrf-header" th:content="${_csrf.headerName}" />
     <title>Gestión del negocio · Panadería</title>
-    <link rel="stylesheet" th:href="@{/css/tema.css}"><link rel="stylesheet" th:href="@{/css/panel.css}">
-    <script defer th:src="@{/js/panel-api.js}"></script><script defer th:src="@{/js/operaciones.js}"></script>
-<link rel="stylesheet" href="/css/negocio.css"></head>
-<body class="panel-layout" th:attr="data-modulo=${modulo},data-rol=${navegacion.rol}">
-<aside th:replace="~{fragmentos/panel :: menu}"></aside>
-<main id="contenido-principal" class="panel-contenido">
-    <div class="panel-titulo"><div><h1 id="titulo">Gestión del negocio</h1><p id="descripcion"></p></div><div class="fila-acciones"><button id="actualizar" class="secundario" type="button">Actualizar</button><button id="nuevo" type="button" hidden>Nuevo registro</button></div></div>
-    <div id="aviso" class="mensaje" role="status" aria-live="polite"></div>
-    <div id="indicadores" class="indicadores"></div>
-    <section>
-        <div class="filtros-panel"><label>Buscar<input id="buscar" type="search" placeholder="Buscar en los registros"></label><div id="filtros-extra" class="fila-acciones"></div></div>
-        <div class="scroll"><table><thead id="cabecera"></thead><tbody id="registros"></tbody></table></div>
-        <p id="vacio" class="nota" hidden>Aún no hay registros. Crea el primero para comenzar.</p>
-    </section>
-    <section id="complemento" hidden></section>
-    <dialog id="editor"><form id="formulario"><div class="panel-titulo"><h2 id="titulo-editor"></h2><button type="button" id="cerrar-editor" class="secundario">Cerrar</button></div><p id="ayuda-editor" class="nota"></p><div id="campos-editor" class="formulario-operacion"></div><p id="aviso-editor" role="status" class="mensaje"></p><button type="submit" id="guardar">Guardar</button></form></dialog>
-</main>
-</body></html>
+    <link rel="stylesheet" th:href="@{/css/tema.css}" />
+    <link rel="stylesheet" th:href="@{/css/panel.css}" />
+    <script defer th:src="@{/js/panel-api.js}"></script>
+    <script defer th:src="@{/js/operaciones.js}"></script>
+    <link rel="stylesheet" href="/css/negocio.css" />
+  </head>
+  <body
+    class="panel-layout"
+    th:attr="data-modulo=${modulo},data-rol=${navegacion.rol}"
+  >
+    <aside th:replace="~{fragmentos/panel :: menu}"></aside>
+    <main id="contenido-principal" class="panel-contenido">
+      <div class="panel-titulo">
+        <div>
+          <h1 id="titulo">Gestión del negocio</h1>
+          <p id="descripcion"></p>
+        </div>
+        <div class="fila-acciones">
+          <button id="actualizar" class="secundario" type="button">
+            Actualizar</button><button id="nuevo" type="button" hidden>Nuevo registro</button>
+        </div>
+      </div>
+      <div id="aviso" class="mensaje" role="status" aria-live="polite"></div>
+      <div id="indicadores" class="indicadores"></div>
+      <section>
+        <div class="filtros-panel">
+          <label>Buscar<input
+              id="buscar"
+              type="search"
+              placeholder="Buscar en los registros"
+          /></label>
+          <div id="filtros-extra" class="fila-acciones"></div>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead id="cabecera"></thead>
+            <tbody id="registros"></tbody>
+          </table>
+        </div>
+        <p id="vacio" class="nota" hidden>
+          Aún no hay registros. Crea el primero para comenzar.
+        </p>
+      </section>
+      <section id="complemento" hidden></section>
+      <dialog id="editor">
+        <form id="formulario">
+          <div class="panel-titulo">
+            <h2 id="titulo-editor"></h2>
+            <button type="button" id="cerrar-editor" class="secundario">
+              Cerrar
+            </button>
+          </div>
+          <p id="ayuda-editor" class="nota"></p>
+          <div id="campos-editor" class="formulario-operacion"></div>
+          <p id="aviso-editor" role="status" class="mensaje"></p>
+          <button type="submit" id="guardar">Guardar</button>
+        </form>
+      </dialog>
+    </main>
+  </body>
+</html>

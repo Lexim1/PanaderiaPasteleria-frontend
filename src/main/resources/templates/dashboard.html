@@ -1,23 +1,172 @@
 <!doctype html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Resumen del negocio</title>
-<link rel="stylesheet" href="/css/tema.css"><link rel="stylesheet" href="/css/panel.css"><link rel="stylesheet" href="/css/negocio.css"><script defer src="/js/dashboard.js"></script></head>
-<body class="panel-layout dashboard-operativo"><aside th:replace="~{fragmentos/panel :: menu}"></aside>
-<main id="contenido-principal" class="panel-contenido">
-<div class="panel-titulo"><div><h1>Resumen del negocio</h1><p id="periodo-resumen">Ventas, abastecimiento y pendientes de tu panadería.</p></div><a id="venta-dashboard" class="boton" href="/pos">+ Nueva venta</a></div>
-<form id="filtros-resumen" class="filtros-resumen"><label>Sucursal<select id="sucursal-resumen"><option value="">Todas las sucursales</option></select></label><label>Desde<input id="desde-resumen" type="date" required></label><label>Hasta<input id="hasta-resumen" type="date" required></label><button type="submit" class="secundario">Aplicar</button></form>
-<div id="aviso-dashboard" class="mensaje" role="status" aria-live="polite"></div>
-<div class="resumen-superior">
-<section class="resumen-grafico"><div class="encabezado-seccion"><div><h2>Ventas y abastecimiento</h2><p class="nota">Ventas confirmadas y compras recibidas en el período.</p></div><div id="periodos-rapidos" class="selector-periodo" aria-label="Período"><button type="button" data-dias="7" aria-pressed="true">7 días</button><button type="button" data-dias="30" aria-pressed="false">30 días</button><button type="button" data-dias="90" aria-pressed="false">90 días</button></div></div>
-<div class="valor-grafico"><strong id="importe-resumen">—</strong><span id="operaciones-resumen"></span></div><div class="leyenda-grafico"><span><i class="muestra ventas"></i>Ventas</span><span><i class="muestra compras"></i>Compras recibidas</span></div><div id="grafico-operacion" class="grafico-operacion" aria-label="Ventas y compras por fecha"></div><p id="sin-actividad" class="nota" hidden>Sin movimientos en este período. Registra ventas o recepciones para ver la actividad.</p></section>
-<div id="tarjetas-resumen" class="tarjetas-resumen" aria-label="Indicadores del período"></div>
-</div>
-<div id="pendientes-resumen" class="pendientes-resumen" aria-label="Control de operación actual"></div>
-<div class="resumen-inferior">
-<section id="bloque-mas-vendidos"><div class="encabezado-seccion"><h2>Productos más vendidos</h2><a href="/catalogo">Ver catálogo →</a></div><div class="scroll"><table><thead><tr><th>Producto</th><th class="numero">Unidades</th><th class="numero">Importe</th></tr></thead><tbody id="mas-vendidos"></tbody></table></div><p class="nota">Importes de productos antes de descuentos generales y devoluciones.</p></section>
-<section id="bloque-sucursales"><div class="encabezado-seccion"><h2>Ventas por sucursal</h2></div><div class="distribucion-sucursales"><div id="anillo-sucursales" class="anillo-sucursales" role="img" aria-label="Distribución de ventas"><div><span>Ventas del período</span><strong id="total-sucursales">—</strong></div></div><ul id="leyenda-sucursales"></ul></div></section>
-</div>
-<section id="bloque-ultimas-ventas"><div class="encabezado-seccion"><h2>Ventas recientes</h2><a href="/gestion?modulo=ventas">Ver historial →</a></div><div class="scroll"><table><thead><tr><th>Venta</th><th>Fecha y hora</th><th>Cliente</th><th>Atendido por</th><th>Estado</th><th class="numero">Total</th><th></th></tr></thead><tbody id="ultimas-ventas"></tbody></table></div></section>
-<section id="bloque-minimos" hidden><div class="encabezado-seccion"><div><h2>Artículos por reponer</h2><p class="nota">Existencia total de la empresa, en todas las ubicaciones.</p></div><a href="/inventario">Revisar inventario →</a></div><div class="scroll"><table><thead><tr><th>Artículo</th><th>Disponible</th><th>Mínimo</th></tr></thead><tbody id="minimos-resumen"></tbody></table></div></section>
-<footer class="pie-resumen"><span id="actualizado-resumen"></span><a href="/gestion?modulo=asistente">Preparar el negocio →</a></footer>
-</main></body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Resumen del negocio</title>
+    <link rel="stylesheet" href="/css/tema.css" />
+    <link rel="stylesheet" href="/css/panel.css" />
+    <link rel="stylesheet" href="/css/negocio.css" />
+    <script defer src="/js/dashboard.js"></script>
+  </head>
+  <body class="panel-layout dashboard-operativo">
+    <aside th:replace="~{fragmentos/panel :: menu}"></aside>
+    <main id="contenido-principal" class="panel-contenido">
+      <div class="panel-titulo">
+        <div>
+          <h1>Resumen del negocio</h1>
+          <p id="periodo-resumen">
+            Ventas, abastecimiento y pendientes de tu panadería.
+          </p>
+        </div>
+        <a id="venta-dashboard" class="boton" href="/pos">+ Nueva venta</a>
+      </div>
+      <form id="filtros-resumen" class="filtros-resumen">
+        <label>Sucursal<select id="sucursal-resumen">
+            <option value="">Todas las sucursales</option>
+          </select></label><label>Desde<input id="desde-resumen" type="date" required /></label><label>Hasta<input id="hasta-resumen" type="date" required /></label><button type="submit" class="secundario">Aplicar</button>
+      </form>
+      <div
+        id="aviso-dashboard"
+        class="mensaje"
+        role="status"
+        aria-live="polite"
+      ></div>
+      <div class="resumen-superior">
+        <section class="resumen-grafico">
+          <div class="encabezado-seccion">
+            <div>
+              <h2>Ventas y abastecimiento</h2>
+              <p class="nota">
+                Ventas confirmadas y compras recibidas en el período.
+              </p>
+            </div>
+            <div
+              id="periodos-rapidos"
+              class="selector-periodo"
+              aria-label="Período"
+            >
+              <button type="button" data-dias="7" aria-pressed="true">
+                7 días</button><button type="button" data-dias="30" aria-pressed="false">
+                30 días</button><button type="button" data-dias="90" aria-pressed="false">
+                90 días
+              </button>
+            </div>
+          </div>
+          <div class="valor-grafico">
+            <strong id="importe-resumen">—</strong><span id="operaciones-resumen"></span>
+          </div>
+          <div class="leyenda-grafico">
+            <span><i class="muestra ventas"></i>Ventas</span><span><i class="muestra compras"></i>Compras recibidas</span>
+          </div>
+          <div
+            id="grafico-operacion"
+            class="grafico-operacion"
+            aria-label="Ventas y compras por fecha"
+          ></div>
+          <p id="sin-actividad" class="nota" hidden>
+            Sin movimientos en este período. Registra ventas o recepciones para
+            ver la actividad.
+          </p>
+        </section>
+        <div
+          id="tarjetas-resumen"
+          class="tarjetas-resumen"
+          aria-label="Indicadores del período"
+        ></div>
+      </div>
+      <div
+        id="pendientes-resumen"
+        class="pendientes-resumen"
+        aria-label="Control de operación actual"
+      ></div>
+      <div class="resumen-inferior">
+        <section id="bloque-mas-vendidos">
+          <div class="encabezado-seccion">
+            <h2>Productos más vendidos</h2>
+            <a href="/catalogo">Ver catálogo →</a>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Producto</th>
+                  <th class="numero">Unidades</th>
+                  <th class="numero">Importe</th>
+                </tr>
+              </thead>
+              <tbody id="mas-vendidos"></tbody>
+            </table>
+          </div>
+          <p class="nota">
+            Importes de productos antes de descuentos generales y devoluciones.
+          </p>
+        </section>
+        <section id="bloque-sucursales">
+          <div class="encabezado-seccion"><h2>Ventas por sucursal</h2></div>
+          <div class="distribucion-sucursales">
+            <div
+              id="anillo-sucursales"
+              class="anillo-sucursales"
+              role="img"
+              aria-label="Distribución de ventas"
+            >
+              <div>
+                <span>Ventas del período</span><strong id="total-sucursales">—</strong>
+              </div>
+            </div>
+            <ul id="leyenda-sucursales"></ul>
+          </div>
+        </section>
+      </div>
+      <section id="bloque-ultimas-ventas">
+        <div class="encabezado-seccion">
+          <h2>Ventas recientes</h2>
+          <a href="/gestion?modulo=ventas">Ver historial →</a>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Venta</th>
+                <th>Fecha y hora</th>
+                <th>Cliente</th>
+                <th>Atendido por</th>
+                <th>Estado</th>
+                <th class="numero">Total</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="ultimas-ventas"></tbody>
+          </table>
+        </div>
+      </section>
+      <section id="bloque-minimos" hidden>
+        <div class="encabezado-seccion">
+          <div>
+            <h2>Artículos por reponer</h2>
+            <p class="nota">
+              Existencia total de la empresa, en todas las ubicaciones.
+            </p>
+          </div>
+          <a href="/inventario">Revisar inventario →</a>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Artículo</th>
+                <th>Disponible</th>
+                <th>Mínimo</th>
+              </tr>
+            </thead>
+            <tbody id="minimos-resumen"></tbody>
+          </table>
+        </div>
+      </section>
+      <footer class="pie-resumen">
+        <span id="actualizado-resumen"></span><a href="/gestion?modulo=asistente">Preparar el negocio →</a>
+      </footer>
+    </main>
+  </body>
+</html>

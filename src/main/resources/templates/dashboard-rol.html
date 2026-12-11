@@ -1,11 +1,136 @@
 <!doctype html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Resumen del negocio</title><link rel="stylesheet" href="/css/tema.css"><link rel="stylesheet" href="/css/panel.css"><link rel="stylesheet" href="/css/negocio.css"></head>
-<body class="panel-layout"><aside th:replace="~{fragmentos/panel :: menu}"></aside><main id="contenido-principal" class="panel-contenido">
-<section class="bienvenida"><div><span class="ceja">Tu negocio, en un solo lugar</span><h1>Resumen del día</h1><p>Revisa cómo va tu panadería y continúa con las operaciones de hoy.</p><span class="insignia" th:text="${navegacion.perfil}"></span></div><svg class="ilustracion-pan" viewBox="0 0 180 140" fill="none" aria-hidden="true"><path fill="#ecd2ae" d="M25 90c-14-7-10-24 1-29l66-39c16-10 37-1 37 14 23 1 29 22 9 36l-64 43c-18 12-43 0-49-25Z"/><path stroke="currentColor" stroke-width="3" d="M25 90c-14-7-10-24 1-29l66-39c16-10 37-1 37 14 23 1 29 22 9 36l-64 43c-18 12-43 0-49-25Z M47 57l19 20m2-33 19 20m2-33 19 20"/><path stroke="#d0a374" stroke-width="2" d="M24 98c0 15 20 28 42 23m71-37 13 6m-8-25 12 1"/></svg></section>
-<div class="indicadores" aria-label="Indicadores del negocio"><article class="indicador" th:each="i : ${resumen.indicadores}"><span th:text="${i.nombre}"></span><strong th:text="${i.valor}"></strong><small th:text="${i.detalle}"></small></article></div>
-<section><div class="encabezado-seccion"><h2>¿Qué hacemos hoy?</h2><span class="nota">Accesos rápidos</span></div><div id="atajos-dashboard" class="atajos"></div></section>
-<div class="panel-columnas" th:unless="${resumen.actividad.empty}">
-<section><div class="encabezado-seccion"><h2>Ingresos de la semana</h2><span class="periodo">Últimos 7 días</span></div><p class="nota">Ventas confirmadas, antes de devoluciones. Incluye crédito.</p><div class="grafica-semana" role="list" aria-label="Ingresos por día"><div class="columna-grafica" role="listitem" th:each="p : ${resumen.actividad}"><strong th:text="|S/ ${#numbers.formatDecimal(p.ingresos,1,2)}|"></strong><div class="escala"><div class="barra-grafica ingresos" th:style="|height:${p.alturaIngresos}%|"></div></div><span th:text="${p.fecha}"></span></div></div></section>
-<section><div class="encabezado-seccion"><h2>Ventas realizadas</h2><span class="periodo">Últimos 7 días</span></div><p class="nota">Número de operaciones confirmadas por día.</p><div class="grafica-semana" role="list" aria-label="Ventas por día"><div class="columna-grafica" role="listitem" th:each="p : ${resumen.actividad}"><strong th:text="${p.ventas}"></strong><div class="escala"><div class="barra-grafica" th:style="|height:${p.alturaVentas}%|"></div></div><span th:text="${p.fecha}"></span></div></div></section></div>
-<section th:unless="${resumen.alertas.empty}"><div class="encabezado-seccion"><h2>Atención al inventario</h2><a href="/inventario">Ver existencias →</a></div><p class="nota">Estos artículos llegaron al mínimo configurado.</p><div class="scroll"><table><thead><tr><th>Artículo</th><th>Stock actual</th><th>Mínimo</th></tr></thead><tbody><tr th:each="a : ${resumen.alertas}"><td th:text="${a.articulo}"></td><td th:text="${a.actual}"></td><td th:text="${a.minimo}"></td></tr></tbody></table></div></section>
-</main></body></html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Resumen del negocio</title>
+    <link rel="stylesheet" href="/css/tema.css" />
+    <link rel="stylesheet" href="/css/panel.css" />
+    <link rel="stylesheet" href="/css/negocio.css" />
+  </head>
+  <body class="panel-layout">
+    <aside th:replace="~{fragmentos/panel :: menu}"></aside>
+    <main id="contenido-principal" class="panel-contenido">
+      <section class="bienvenida">
+        <div>
+          <span class="ceja">Tu negocio, en un solo lugar</span>
+          <h1>Resumen del día</h1>
+          <p>
+            Revisa cómo va tu panadería y continúa con las operaciones de hoy.
+          </p>
+          <span class="insignia" th:text="${navegacion.perfil}"></span>
+        </div>
+        <svg
+          class="ilustracion-pan"
+          viewBox="0 0 180 140"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            fill="#ecd2ae"
+            d="M25 90c-14-7-10-24 1-29l66-39c16-10 37-1 37 14 23 1 29 22 9 36l-64 43c-18 12-43 0-49-25Z"
+          />
+          <path
+            stroke="currentColor"
+            stroke-width="3"
+            d="M25 90c-14-7-10-24 1-29l66-39c16-10 37-1 37 14 23 1 29 22 9 36l-64 43c-18 12-43 0-49-25Z M47 57l19 20m2-33 19 20m2-33 19 20"
+          />
+          <path
+            stroke="#d0a374"
+            stroke-width="2"
+            d="M24 98c0 15 20 28 42 23m71-37 13 6m-8-25 12 1"
+          />
+        </svg>
+      </section>
+      <div class="indicadores" aria-label="Indicadores del negocio">
+        <article class="indicador" th:each="i : ${resumen.indicadores}">
+          <span th:text="${i.nombre}"></span><strong th:text="${i.valor}"></strong><small th:text="${i.detalle}"></small>
+        </article>
+      </div>
+      <section>
+        <div class="encabezado-seccion">
+          <h2>¿Qué hacemos hoy?</h2>
+          <span class="nota">Accesos rápidos</span>
+        </div>
+        <div id="atajos-dashboard" class="atajos"></div>
+      </section>
+      <div class="panel-columnas" th:unless="${resumen.actividad.empty}">
+        <section>
+          <div class="encabezado-seccion">
+            <h2>Ingresos de la semana</h2>
+            <span class="periodo">Últimos 7 días</span>
+          </div>
+          <p class="nota">
+            Ventas confirmadas, antes de devoluciones. Incluye crédito.
+          </p>
+          <div class="grafica-semana" role="list" aria-label="Ingresos por día">
+            <div
+              class="columna-grafica"
+              role="listitem"
+              th:each="p : ${resumen.actividad}"
+            >
+              <strong
+                th:text="|S/ ${#numbers.formatDecimal(p.ingresos,1,2)}|"
+              ></strong>
+              <div class="escala">
+                <div
+                  class="barra-grafica ingresos"
+                  th:style="|height:${p.alturaIngresos}%|"
+                ></div>
+              </div>
+              <span th:text="${p.fecha}"></span>
+            </div>
+          </div>
+        </section>
+        <section>
+          <div class="encabezado-seccion">
+            <h2>Ventas realizadas</h2>
+            <span class="periodo">Últimos 7 días</span>
+          </div>
+          <p class="nota">Número de operaciones confirmadas por día.</p>
+          <div class="grafica-semana" role="list" aria-label="Ventas por día">
+            <div
+              class="columna-grafica"
+              role="listitem"
+              th:each="p : ${resumen.actividad}"
+            >
+              <strong th:text="${p.ventas}"></strong>
+              <div class="escala">
+                <div
+                  class="barra-grafica"
+                  th:style="|height:${p.alturaVentas}%|"
+                ></div>
+              </div>
+              <span th:text="${p.fecha}"></span>
+            </div>
+          </div>
+        </section>
+      </div>
+      <section th:unless="${resumen.alertas.empty}">
+        <div class="encabezado-seccion">
+          <h2>Atención al inventario</h2>
+          <a href="/inventario">Ver existencias →</a>
+        </div>
+        <p class="nota">Estos artículos llegaron al mínimo configurado.</p>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Artículo</th>
+                <th>Stock actual</th>
+                <th>Mínimo</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="a : ${resumen.alertas}">
+                <td th:text="${a.articulo}"></td>
+                <td th:text="${a.actual}"></td>
+                <td th:text="${a.minimo}"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

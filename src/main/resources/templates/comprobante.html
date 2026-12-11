@@ -1,16 +1,166 @@
-<!doctype html><html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title th:text="${documento.numero}">Comprobante de venta</title><link rel="stylesheet" href="/css/ticket.css"><script defer src="/js/ticket.js"></script></head>
-<body class="vista-comprobante" data-formato="TICKET">
-<nav class="acciones-impresion" aria-label="Comprobante"><a href="/pos">← Volver a ventas</a><label for="formato-comprobante">Formato <select id="formato-comprobante"><option value="TICKET">Ticket · 80 mm</option><option value="A4">Hoja · A4</option></select></label><button id="imprimir" type="button">Imprimir</button><a class="descargar-pdf" th:href="@{/gestion/api/comprobantes/{id}/pdf(id=${documento.id})}">Descargar PDF</a></nav>
-<main class="papel-comprobante">
-<header class="emisor-comprobante"><span class="rubro-comprobante">PANADERÍA Y PASTELERÍA</span><h1 th:text="${documento.nombreComercial ?: documento.emisorNombre}"></h1><p th:if="${documento.emisorNombre != documento.nombreComercial}" th:text="${documento.emisorNombre}"></p><p class="ruc-comprobante" th:text="|${identificacionEmisor}: ${documento.emisorRuc}|"></p><p th:if="${documento.direccion != null}" th:text="${documento.direccion}"></p><p th:text="${documento.sucursal}"></p></header>
-<div class="numero-comprobante"><h2 th:text="${documento.tipo == 'BOLETA' ? 'BOLETA DE VENTA' : 'FACTURA'}"></h2><strong th:text="${documento.numero}"></strong></div>
-<p th:if="${documento.estado != 'EMITIDO_LOCAL'}" class="estado estado-anulado">ANULADO</p><p th:if="${documento.motivoAnulacion != null}" th:text="${documento.motivoAnulacion}"></p>
-<dl class="datos-emision"><dt>Fecha</dt><dd th:text="${#temporals.format(documento.fecha,'dd/MM/yyyy')}"></dd><dt>Hora</dt><dd th:text="${#temporals.format(documento.fecha,'HH:mm:ss')}"></dd><dt>Atendido por</dt><dd th:text="${documento.usuario}"></dd><dt>Condición</dt><dd th:text="${documento.condicionPago}"></dd></dl>
-<div class="cliente-comprobante"><span>Cliente</span><strong th:text="${documento.clienteNombre}"></strong><p th:if="${documento.clienteDocumento != null}" class="documento-cliente" th:text="|${tipoDocumento}: ${documento.clienteDocumento}|"></p><p th:if="${documento.clienteDireccion != null}" th:text="${documento.clienteDireccion}"></p></div>
-<table class="items-comprobante"><thead><tr><th>Descripción</th><th>Cant.</th><th>P. unit.</th><th>Importe</th></tr></thead><tbody><tr th:each="l:${documento.lineas}"><td><span th:text="${l.descripcion}"></span><small th:text="${l.unidad}"></small></td><td th:text="${l.cantidad}"></td><td th:text="${#numbers.formatDecimal(l.precioUnitario,1,'COMMA',2,'POINT')}"></td><td th:text="${#numbers.formatDecimal(l.importe,1,'COMMA',2,'POINT')}"></td></tr></tbody></table>
-<dl class="totales-comprobante"><dt>Subtotal</dt><dd th:text="|S/ ${#numbers.formatDecimal(documento.subtotal,1,'COMMA',2,'POINT')}|"></dd><dt th:if="${documento.descuento.signum() > 0}">Descuento</dt><dd th:if="${documento.descuento.signum() > 0}" th:text="|S/ ${#numbers.formatDecimal(documento.descuento,1,'COMMA',2,'POINT')}|"></dd><dt>Base de cálculo</dt><dd th:text="|S/ ${#numbers.formatDecimal(documento.baseImponible,1,'COMMA',2,'POINT')}|"></dd><dt>IGV / impuesto</dt><dd th:text="|S/ ${#numbers.formatDecimal(documento.impuesto,1,'COMMA',2,'POINT')}|"></dd><dt class="total">TOTAL</dt><dd class="total" th:text="|S/ ${#numbers.formatDecimal(documento.total,1,'COMMA',2,'POINT')}|"></dd><dt th:if="${documento.efectivoRecibido != null}">Efectivo recibido</dt><dd th:if="${documento.efectivoRecibido != null}" th:text="|S/ ${#numbers.formatDecimal(documento.efectivoRecibido,1,'COMMA',2,'POINT')}|"></dd><dt th:if="${documento.vuelto != null}">Vuelto</dt><dd th:if="${documento.vuelto != null}" th:text="|S/ ${#numbers.formatDecimal(documento.vuelto,1,'COMMA',2,'POINT')}|"></dd></dl>
-<p class="importe-letras" th:text="|SON: ${importeLetras}|"></p>
-<p class="aviso-integridad" th:if="${documento.integridadCorrecta == false}">El contenido requiere revisión: no coincide con el documento emitido.</p><p class="aviso-integridad" th:if="${!documento.detalleCongelado}">Documento histórico. Revise los datos antes de entregarlo.</p>
-<footer class="pie-comprobante"><p class="agradecimiento">Gracias por su compra</p><p th:text="|Operación de venta #${documento.ventaId}|"></p><p th:unless="${documento.aceptadoSunat}">No enviado a SUNAT.</p></footer>
-</main></body></html>
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title th:text="${documento.numero}">Comprobante de venta</title>
+    <link rel="stylesheet" href="/css/ticket.css" />
+    <script defer src="/js/ticket.js"></script>
+  </head>
+  <body class="vista-comprobante" data-formato="TICKET">
+    <nav class="acciones-impresion" aria-label="Comprobante">
+      <a href="/pos">← Volver a ventas</a><label for="formato-comprobante"
+        >Formato
+        <select id="formato-comprobante">
+          <option value="TICKET">Ticket · 80 mm</option>
+          <option value="A4">Hoja · A4</option>
+        </select></label><button id="imprimir" type="button">Imprimir</button><a
+        class="descargar-pdf"
+        th:href="@{/gestion/api/comprobantes/{id}/pdf(id=${documento.id})}"
+        >Descargar PDF</a>
+    </nav>
+    <main class="papel-comprobante">
+      <header class="emisor-comprobante">
+        <span class="rubro-comprobante">PANADERÍA Y PASTELERÍA</span>
+        <h1
+          th:text="${documento.nombreComercial ?: documento.emisorNombre}"
+        ></h1>
+        <p
+          th:if="${documento.emisorNombre != documento.nombreComercial}"
+          th:text="${documento.emisorNombre}"
+        ></p>
+        <p
+          class="ruc-comprobante"
+          th:text="|${identificacionEmisor}: ${documento.emisorRuc}|"
+        ></p>
+        <p
+          th:if="${documento.direccion != null}"
+          th:text="${documento.direccion}"
+        ></p>
+        <p th:text="${documento.sucursal}"></p>
+      </header>
+      <div class="numero-comprobante">
+        <h2
+          th:text="${documento.tipo == 'BOLETA' ? 'BOLETA DE VENTA' : 'FACTURA'}"
+        ></h2>
+        <strong th:text="${documento.numero}"></strong>
+      </div>
+      <p
+        th:if="${documento.estado != 'EMITIDO_LOCAL'}"
+        class="estado estado-anulado"
+      >
+        ANULADO
+      </p>
+      <p
+        th:if="${documento.motivoAnulacion != null}"
+        th:text="${documento.motivoAnulacion}"
+      ></p>
+      <dl class="datos-emision">
+        <dt>Fecha</dt>
+        <dd th:text="${#temporals.format(documento.fecha,'dd/MM/yyyy')}"></dd>
+        <dt>Hora</dt>
+        <dd th:text="${#temporals.format(documento.fecha,'HH:mm:ss')}"></dd>
+        <dt>Atendido por</dt>
+        <dd th:text="${documento.usuario}"></dd>
+        <dt>Condición</dt>
+        <dd th:text="${documento.condicionPago}"></dd>
+      </dl>
+      <div class="cliente-comprobante">
+        <span>Cliente</span><strong th:text="${documento.clienteNombre}"></strong>
+        <p
+          th:if="${documento.clienteDocumento != null}"
+          class="documento-cliente"
+          th:text="|${tipoDocumento}: ${documento.clienteDocumento}|"
+        ></p>
+        <p
+          th:if="${documento.clienteDireccion != null}"
+          th:text="${documento.clienteDireccion}"
+        ></p>
+      </div>
+      <table class="items-comprobante">
+        <thead>
+          <tr>
+            <th>Descripción</th>
+            <th>Cant.</th>
+            <th>P. unit.</th>
+            <th>Importe</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="l:${documento.lineas}">
+            <td>
+              <span th:text="${l.descripcion}"></span><small th:text="${l.unidad}"></small>
+            </td>
+            <td th:text="${l.cantidad}"></td>
+            <td
+              th:text="${#numbers.formatDecimal(l.precioUnitario,1,'COMMA',2,'POINT')}"
+            ></td>
+            <td
+              th:text="${#numbers.formatDecimal(l.importe,1,'COMMA',2,'POINT')}"
+            ></td>
+          </tr>
+        </tbody>
+      </table>
+      <dl class="totales-comprobante">
+        <dt>Subtotal</dt>
+        <dd
+          th:text="|S/ ${#numbers.formatDecimal(documento.subtotal,1,'COMMA',2,'POINT')}|"
+        ></dd>
+        <dt th:if="${documento.descuento.signum() > 0}">Descuento</dt>
+        <dd
+          th:if="${documento.descuento.signum() > 0}"
+          th:text="|S/ ${#numbers.formatDecimal(documento.descuento,1,'COMMA',2,'POINT')}|"
+        ></dd>
+        <dt>Base de cálculo</dt>
+        <dd
+          th:text="|S/ ${#numbers.formatDecimal(documento.baseImponible,1,'COMMA',2,'POINT')}|"
+        ></dd>
+        <dt>IGV / impuesto</dt>
+        <dd
+          th:text="|S/ ${#numbers.formatDecimal(documento.impuesto,1,'COMMA',2,'POINT')}|"
+        ></dd>
+        <dt th:if="${documento.redondeoEfectivo.signum() > 0}">
+          Antes de redondeo
+        </dt>
+        <dd
+          th:if="${documento.redondeoEfectivo.signum() > 0}"
+          th:text="|S/ ${#numbers.formatDecimal(documento.total + documento.redondeoEfectivo,1,'COMMA',2,'POINT')}|"
+        ></dd>
+        <dt th:if="${documento.redondeoEfectivo.signum() > 0}">REDONDEO</dt>
+        <dd
+          th:if="${documento.redondeoEfectivo.signum() > 0}"
+          th:text="|S/ -${#numbers.formatDecimal(documento.redondeoEfectivo,1,'COMMA',2,'POINT')}|"
+        ></dd>
+        <dt class="total">TOTAL</dt>
+        <dd
+          class="total"
+          th:text="|S/ ${#numbers.formatDecimal(documento.total,1,'COMMA',2,'POINT')}|"
+        ></dd>
+        <dt th:if="${documento.efectivoRecibido != null}">Efectivo recibido</dt>
+        <dd
+          th:if="${documento.efectivoRecibido != null}"
+          th:text="|S/ ${#numbers.formatDecimal(documento.efectivoRecibido,1,'COMMA',2,'POINT')}|"
+        ></dd>
+        <dt th:if="${documento.vuelto != null}">Vuelto</dt>
+        <dd
+          th:if="${documento.vuelto != null}"
+          th:text="|S/ ${#numbers.formatDecimal(documento.vuelto,1,'COMMA',2,'POINT')}|"
+        ></dd>
+      </dl>
+      <p class="importe-letras" th:text="|SON: ${importeLetras}|"></p>
+      <p
+        class="aviso-integridad"
+        th:if="${documento.integridadCorrecta == false}"
+      >
+        El contenido requiere revisión: no coincide con el documento emitido.
+      </p>
+      <p class="aviso-integridad" th:if="${!documento.detalleCongelado}">
+        Documento histórico. Revise los datos antes de entregarlo.
+      </p>
+      <footer class="pie-comprobante">
+        <p class="agradecimiento">Gracias por su compra</p>
+        <p th:text="|Operación de venta #${documento.ventaId}|"></p>
+      </footer>
+    </main>
+  </body>
+</html>

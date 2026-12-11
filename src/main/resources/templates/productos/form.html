@@ -1,2 +1,119 @@
-<!doctype html><html lang="es" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gestionar catálogo</title><link rel="stylesheet" href="/css/tema.css"><link rel="stylesheet" href="/css/panel.css"><link rel="stylesheet" href="/css/negocio.css"></head><body class="panel-layout"><aside th:replace="~{fragmentos/panel :: menu}"></aside><main id="contenido-principal" class="panel-contenido"><div class="formulario-producto"><div class="panel-titulo"><div><h1 th:text="${form.id==null?'Nuevo producto':'Editar producto'}"></h1><p>Completa los datos comerciales. Las existencias se registran desde inventario o producción.</p></div></div><div class="mensaje error" th:if="${error}" th:text="${error}" role="alert"></div>
-<section><h2>Información del producto</h2><form method="post" th:action="@{/productos/guardar}" th:object="${form}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input type="hidden" th:field="*{id}"><div class="grid"><label>Código<input type="text" th:field="*{codigo}" required maxlength="80" placeholder="Ej. PAN-001"><small class="text-danger" th:errors="*{codigo}"></small></label><label>Nombre del producto<input type="text" th:field="*{nombre}" required maxlength="255" placeholder="Ej. Pan de queso"><small class="text-danger" th:errors="*{nombre}"></small></label><label>Categoría<select th:field="*{categoriaId}" required><option value="">Seleccionar categoría</option><option th:each="c:${categorias}" th:if="${c.activo or c.id == form.categoriaId}" th:value="${c.id}" th:text="${c.nombre + (c.activo ? '' : ' · inactiva')}"></option></select><small><a href="/gestion?modulo=categorias">Administrar categorías</a></small></label><label>Unidad de medida<select th:field="*{unidadVentaId}" th:disabled="${form.id != null and form.unidadVentaId != null}" required><option value="">Seleccionar unidad</option><option th:each="u:${unidades}" th:if="${u.activo or u.id == form.unidadVentaId}" th:value="${u.id}" th:text="${u.nombre + ' (' + u.abreviatura + ')' + (u.activo ? '' : ' · inactiva')}"></option></select><input th:if="${form.id != null and form.unidadVentaId != null}" type="hidden" name="unidadVentaId" th:value="${form.unidadVentaId}"><small><a href="/gestion?modulo=unidades">Administrar unidades</a> · La unidad base se conserva después del registro.</small></label><label>Precio de venta (S/)<input type="number" th:field="*{precio}" required min="0.01" step="0.01" inputmode="decimal"><small class="text-danger" th:errors="*{precio}"></small></label><label>Existencias actuales<input type="number" th:field="*{stock}" readonly><small class="text-danger" th:errors="*{stock}"></small></label><label>Motivo del cambio de precio<input type="text" th:field="*{motivoPrecio}" maxlength="255" placeholder="Obligatorio al modificar el precio"><small class="text-danger" th:errors="*{motivoPrecio}"></small></label><label>Disponibilidad<input type="checkbox" th:field="*{activo}"> Producto activo</label></div><div class="form-pie"><a class="boton secundario" href="/catalogo">Cancelar</a><button type="submit">Guardar producto</button></div></form></section></div></main></body></html>
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Gestionar catálogo</title>
+    <link rel="stylesheet" href="/css/tema.css" />
+    <link rel="stylesheet" href="/css/panel.css" />
+    <link rel="stylesheet" href="/css/negocio.css" />
+  </head>
+  <body class="panel-layout">
+    <aside th:replace="~{fragmentos/panel :: menu}"></aside>
+    <main id="contenido-principal" class="panel-contenido">
+      <div class="formulario-producto">
+        <div class="panel-titulo">
+          <div>
+            <h1
+              th:text="${form.id==null?'Nuevo producto':'Editar producto'}"
+            ></h1>
+            <p>
+              Completa los datos comerciales. Las existencias se registran desde
+              inventario o producción.
+            </p>
+          </div>
+        </div>
+        <div
+          class="mensaje error"
+          th:if="${error}"
+          th:text="${error}"
+          role="alert"
+        ></div>
+        <section>
+          <h2>Información del producto</h2>
+          <form
+            method="post"
+            th:action="@{/productos/guardar}"
+            th:object="${form}"
+          >
+            <input
+              type="hidden"
+              th:name="${_csrf.parameterName}"
+              th:value="${_csrf.token}"
+            /><input type="hidden" th:field="*{id}" />
+            <div class="grid">
+              <label>Código<input
+                  type="text"
+                  th:field="*{codigo}"
+                  required
+                  maxlength="80"
+                  placeholder="Ej. PAN-001" /><small
+                  class="text-danger"
+                  th:errors="*{codigo}"
+                ></small></label><label>Nombre del producto<input
+                  type="text"
+                  th:field="*{nombre}"
+                  required
+                  maxlength="255"
+                  placeholder="Ej. Pan de queso" /><small
+                  class="text-danger"
+                  th:errors="*{nombre}"
+                ></small></label><label>Categoría<select th:field="*{categoriaId}" required>
+                  <option value="">Seleccionar categoría</option>
+                  <option
+                    th:each="c:${categorias}"
+                    th:if="${c.activo or c.id == form.categoriaId}"
+                    th:value="${c.id}"
+                    th:text="${c.nombre + (c.activo ? '' : ' · inactiva')}"
+                  ></option></select><small><a href="/gestion?modulo=categorias"
+                    >Administrar categorías</a></small></label><label>Unidad de medida<select
+                  th:field="*{unidadVentaId}"
+                  th:disabled="${form.id != null and form.unidadVentaId != null}"
+                  required
+                >
+                  <option value="">Seleccionar unidad</option>
+                  <option
+                    th:each="u:${unidades}"
+                    th:if="${u.activo or u.id == form.unidadVentaId}"
+                    th:value="${u.id}"
+                    th:text="${u.nombre + ' (' + u.abreviatura + ')' + (u.activo ? '' : ' · inactiva')}"
+                  ></option></select><input
+                  th:if="${form.id != null and form.unidadVentaId != null}"
+                  type="hidden"
+                  name="unidadVentaId"
+                  th:value="${form.unidadVentaId}"
+                /><small><a href="/gestion?modulo=unidades">Administrar unidades</a> ·
+                  La unidad base se conserva después del registro.</small></label><label>Precio de venta (S/)<input
+                  type="number"
+                  th:field="*{precio}"
+                  required
+                  min="0.01"
+                  step="0.01"
+                  inputmode="decimal" /><small
+                  class="text-danger"
+                  th:errors="*{precio}"
+                ></small></label><label>Existencias actuales<input
+                  type="number"
+                  th:field="*{stock}"
+                  readonly /><small
+                  class="text-danger"
+                  th:errors="*{stock}"
+                ></small></label><label>Motivo del cambio de precio<input
+                  type="text"
+                  th:field="*{motivoPrecio}"
+                  maxlength="255"
+                  placeholder="Obligatorio al modificar el precio" /><small
+                  class="text-danger"
+                  th:errors="*{motivoPrecio}"
+                ></small></label><label>Disponibilidad<input type="checkbox" th:field="*{activo}" />
+                Producto activo</label>
+            </div>
+            <div class="form-pie">
+              <a class="boton secundario" href="/catalogo">Cancelar</a><button type="submit">Guardar producto</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,29 +1,280 @@
 <!doctype html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf" th:content="${_csrf.token}"><meta name="csrf-header" th:content="${_csrf.headerName}"><title>Punto de venta</title><link rel="stylesheet" href="/css/tema.css"><link rel="stylesheet" href="/css/panel.css"><link rel="stylesheet" href="/css/negocio.css"><script defer src="/js/panel-api.js"></script><script defer src="/js/pos.js"></script></head>
-<body class="panel-layout" th:attr="data-usuario=${navegacion.usuario}"><aside th:replace="~{fragmentos/panel :: menu}"></aside><main id="contenido-principal" class="panel-contenido">
-<div class="panel-titulo"><div><h1>Punto de venta</h1><p>Elige los productos, prepara el comprobante y registra el cobro.</p></div><div class="fila-acciones"><a href="/gestion?modulo=cajas" id="administrar-caja" hidden>Administrar caja</a><button id="ver-historial" type="button" class="secundario">Historial de ventas</button></div></div>
-<div id="aviso" class="mensaje" role="status" aria-live="polite"></div>
-<div id="ticket-listo" class="mensaje" hidden><strong id="ticket-confirmado"></strong><div><a id="documento-enlace" target="_blank" rel="noopener" hidden>Ver comprobante</a><a id="documento-pdf" target="_blank" rel="noopener" hidden>Descargar PDF</a><a id="ticket-enlace" target="_blank" rel="noopener">Ver ticket de venta</a></div><small id="documento-estado"></small></div>
-<div id="ubicacion-pos" class="ubicacion-pos"><label>Sucursal<select id="sucursal" form="cobro" required></select></label><label id="campo-almacen" hidden>Almacén de venta<select id="almacen" form="cobro"></select></label><p id="estado-ubicacion" class="nota" role="status"></p></div>
-<div class="operacion-columnas" id="pos-operacion">
-<section><div class="encabezado-seccion"><h2>Productos disponibles</h2><small id="contador-productos"></small></div><div class="filtros-panel"><label>Buscar producto<input id="buscar-producto" type="search" placeholder="Nombre, código o presentación" autocomplete="off"></label><label>Categoría<select id="categoria"></select></label></div><div class="rejilla-productos" id="catalogo-pos"></div></section>
-<section class="lado-fijo"><div class="pasos-pos"><span id="paso-carrito-etiqueta" aria-current="step"><b>1</b> Tu venta</span><span id="paso-pago-etiqueta"><b>2</b> Comprobante y pago</span></div>
-<div class="encabezado-seccion"><h2>Detalle de venta <small id="unidades-carrito"></small></h2><button type="button" id="vaciar" class="enlace-boton">Vaciar</button></div><p id="carrito-vacio" class="vacio-bonito">Tu carrito está vacío.<br>Agrega productos del catálogo para comenzar.</p><ul id="carrito" class="carrito-lista"></ul>
-<div id="carrito-pie"><dl class="total-pos"><dt>Total estimado</dt><dd id="total-carrito" class="total">—</dd></dl><button id="continuar-pago" type="button" class="ancho-boton" disabled>Continuar al cobro →</button><p class="nota">El total se confirma con la configuración de tu empresa.</p></div>
-<div id="paso-cobro" hidden><button id="volver-carrito" type="button" class="enlace-boton">← Volver al carrito</button>
-<form id="cobro" class="cobro-form">
-<div class="linea-campos"><label>Comprobante<select id="tipo-comprobante" required><option value="BOLETA_SIMPLE">Boleta simple</option><option value="BOLETA_DNI">Boleta con DNI</option><option value="FACTURA">Factura</option></select></label><label id="campo-serie">Serie<select id="serie" required></select></label></div>
-<p id="aviso-comprobante" class="cobro-aviso"></p>
-<div id="campo-cliente"><div class="cabecera-cliente"><label for="buscar-cliente">Cliente</label><button type="button" class="enlace-boton" id="nuevo-cliente" hidden>+ Nuevo cliente</button></div><input id="buscar-cliente" type="search" placeholder="Buscar por nombre o documento" aria-label="Buscar cliente por nombre o documento"><label class="nota">Cliente seleccionado<select id="cliente"></select></label></div>
-<details><summary>Descuentos y opciones de venta</summary><div><label>Cupón<input id="cupon" maxlength="40" placeholder="Código opcional"></label><div id="campo-descuento" class="cobro-form" hidden><label>Descuento en soles<input id="descuento" type="number" min="0" step="0.01" value="0"></label><label id="campo-motivo" hidden>Motivo del descuento<input id="motivo" maxlength="255"></label></div><label><input id="credito" type="checkbox"> Venta al crédito</label><label id="campo-vencimiento" hidden>Vencimiento del crédito<input id="vencimiento" type="date"></label></div></details>
-<small id="beneficios-pos" class="nota"></small>
-<label id="campo-medio">Medio de pago<select id="medio" required></select></label><label id="campo-caja" hidden>Caja abierta<select id="caja"></select></label><p id="aviso-caja" class="cobro-aviso" hidden>No tienes una caja disponible en esta sucursal. Abre una en Caja o utiliza un medio digital.</p>
-<label id="campo-referencia" hidden>Referencia de pago<input id="referencia" maxlength="255" placeholder="N.º de operación o referencia"></label>
-<div id="campo-recibido" hidden><label>Efectivo recibido<input id="recibido" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00"></label><div id="efectivo-rapido" class="pago-rapido"></div></div>
-<dl class="total-pos"><dt>Subtotal</dt><dd id="subtotal">—</dd><dt>IGV / impuesto</dt><dd id="impuesto">—</dd><dt>Descuento</dt><dd id="descuento-total">—</dd><dt class="total">Total a pagar</dt><dd class="total" id="total">—</dd><dt id="etiqueta-vuelto" hidden>Vuelto</dt><dd id="vuelto" hidden>—</dd></dl>
-<button id="confirmar-cobro" type="submit" class="ancho-boton" disabled>Cobrar y emitir</button><p class="nota">Se guardan el pago, las existencias y el comprobante en la misma operación.</p>
-</form></div><button id="reintentar-cobro" type="button" class="ancho-boton" hidden>Recuperar resultado del cobro pendiente</button>
-</section></div>
-<section id="historial" hidden><div class="encabezado-seccion"><h2>Historial de ventas</h2><button id="volver-pos" type="button" class="secundario">Volver a vender</button></div><p class="nota">Últimas 50 operaciones de tu empresa. El cajero ve sus propias ventas.</p><div class="scroll"><table><thead><tr><th>Venta</th><th>Fecha</th><th>Cliente</th><th>Sucursal</th><th>Estado</th><th>Total</th><th>Detalle</th></tr></thead><tbody id="ventas-recientes"></tbody></table></div></section>
-<dialog id="dialogo-cliente" aria-labelledby="titulo-cliente"><form id="form-cliente"><div class="encabezado-seccion"><h2 id="titulo-cliente">Nuevo cliente</h2><button type="button" id="cerrar-cliente" class="secundario pequeno">Cerrar</button></div><label id="etiqueta-documento-cliente">Documento<input name="documento" id="cliente-documento" inputmode="numeric" required></label><button id="consultar-documento" type="button" class="secundario">Consultar DNI / RUC</button><p class="nota">También puedes completar los datos manualmente.</p><label>Nombre completo / razón social<input name="nombre" required maxlength="150"></label><label>Dirección<input name="direccion" maxlength="255"></label><label>Correo o teléfono (opcional)<input name="contacto" maxlength="255"></label><div id="aviso-cliente" class="mensaje" role="status"></div><button type="submit">Guardar y seleccionar cliente</button></form></dialog>
-</main></body></html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="csrf" th:content="${_csrf.token}" />
+    <meta name="csrf-header" th:content="${_csrf.headerName}" />
+    <title>Punto de venta</title>
+    <link rel="stylesheet" href="/css/tema.css" />
+    <link rel="stylesheet" href="/css/panel.css" />
+    <link rel="stylesheet" href="/css/negocio.css" />
+    <script defer src="/js/panel-api.js"></script>
+    <script defer src="/js/pos.js"></script>
+  </head>
+  <body class="panel-layout" th:attr="data-usuario=${navegacion.usuario}">
+    <aside th:replace="~{fragmentos/panel :: menu}"></aside>
+    <main id="contenido-principal" class="panel-contenido">
+      <div class="panel-titulo">
+        <div>
+          <h1>Punto de venta</h1>
+          <p>
+            Elige los productos, prepara el comprobante y registra el cobro.
+          </p>
+        </div>
+        <div class="fila-acciones">
+          <a href="/gestion?modulo=cajas" id="administrar-caja" hidden
+            >Administrar caja</a><button id="ver-historial" type="button" class="secundario">
+            Historial de ventas
+          </button>
+        </div>
+      </div>
+      <div id="aviso" class="mensaje" role="status" aria-live="polite"></div>
+      <div id="ticket-listo" class="mensaje" hidden>
+        <strong id="ticket-confirmado"></strong>
+        <div>
+          <a id="documento-enlace" target="_blank" rel="noopener" hidden
+            >Ver comprobante</a><a id="documento-pdf" target="_blank" rel="noopener" hidden
+            >Descargar PDF</a><a id="ticket-enlace" target="_blank" rel="noopener"
+            >Ver ticket de venta</a>
+        </div>
+        <small id="documento-estado"></small>
+      </div>
+      <div id="ubicacion-pos" class="ubicacion-pos">
+        <label>Sucursal<select id="sucursal" form="cobro" required></select></label><label id="campo-almacen" hidden
+          >Almacén de venta<select id="almacen" form="cobro"></select></label>
+        <p id="estado-ubicacion" class="nota" role="status"></p>
+      </div>
+      <div class="operacion-columnas" id="pos-operacion">
+        <section>
+          <div class="encabezado-seccion">
+            <h2>Productos disponibles</h2>
+            <small id="contador-productos"></small>
+          </div>
+          <div class="filtros-panel">
+            <label>Buscar producto<input
+                id="buscar-producto"
+                type="search"
+                placeholder="Nombre, código o presentación"
+                autocomplete="off" /></label><label>Categoría<select id="categoria"></select></label>
+          </div>
+          <div class="rejilla-productos" id="catalogo-pos"></div>
+        </section>
+        <section class="lado-fijo">
+          <div class="pasos-pos">
+            <span id="paso-carrito-etiqueta" aria-current="step"
+              ><b>1</b> Tu venta</span><span id="paso-pago-etiqueta"><b>2</b> Comprobante y pago</span>
+          </div>
+          <div class="encabezado-seccion">
+            <h2>Detalle de venta <small id="unidades-carrito"></small></h2>
+            <button type="button" id="vaciar" class="enlace-boton">
+              Vaciar
+            </button>
+          </div>
+          <p id="carrito-vacio" class="vacio-bonito">
+            Tu carrito está vacío.<br />Agrega productos del catálogo para
+            comenzar.
+          </p>
+          <ul id="carrito" class="carrito-lista"></ul>
+          <div id="carrito-pie">
+            <dl class="total-pos">
+              <dt>Total estimado</dt>
+              <dd id="total-carrito" class="total">—</dd>
+            </dl>
+            <button
+              id="continuar-pago"
+              type="button"
+              class="ancho-boton"
+              disabled
+            >
+              Continuar al cobro →
+            </button>
+            <p class="nota">
+              El total se confirma con la configuración de tu empresa.
+            </p>
+          </div>
+          <div id="paso-cobro" hidden>
+            <button id="volver-carrito" type="button" class="enlace-boton">
+              ← Volver al carrito
+            </button>
+            <form id="cobro" class="cobro-form">
+              <div class="linea-campos">
+                <label>Comprobante<select id="tipo-comprobante" required>
+                    <option value="BOLETA_SIMPLE">Boleta simple</option>
+                    <option value="BOLETA_DNI">Boleta con DNI</option>
+                    <option value="FACTURA">Factura</option>
+                  </select></label><label id="campo-serie"
+                  >Serie<select id="serie" required></select></label>
+              </div>
+              <p id="aviso-comprobante" class="cobro-aviso"></p>
+              <div id="campo-cliente">
+                <div class="cabecera-cliente">
+                  <label for="buscar-cliente">Cliente</label><button
+                    type="button"
+                    class="enlace-boton"
+                    id="nuevo-cliente"
+                    hidden
+                  >
+                    + Nuevo cliente
+                  </button>
+                </div>
+                <input
+                  id="buscar-cliente"
+                  type="search"
+                  placeholder="Buscar por nombre o documento"
+                  aria-label="Buscar cliente por nombre o documento"
+                /><label class="nota"
+                  >Cliente seleccionado<select id="cliente"></select></label>
+              </div>
+              <details>
+                <summary>Descuentos y opciones de venta</summary>
+                <div>
+                  <label>Cupón<input
+                      id="cupon"
+                      maxlength="40"
+                      placeholder="Código opcional"
+                  /></label>
+                  <div id="campo-descuento" class="cobro-form" hidden>
+                    <label>Descuento en soles<input
+                        id="descuento"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value="0" /></label><label id="campo-motivo" hidden
+                      >Motivo del descuento<input id="motivo" maxlength="255"
+                    /></label>
+                  </div>
+                  <label><input id="credito" type="checkbox" /> Venta al
+                    crédito</label><label id="campo-vencimiento" hidden
+                    >Vencimiento del crédito<input id="vencimiento" type="date"
+                  /></label>
+                </div>
+              </details>
+              <small id="beneficios-pos" class="nota"></small>
+              <label id="campo-medio"
+                >Medio de pago<select id="medio" required></select></label><label id="campo-caja" hidden
+                >Caja abierta<select id="caja"></select></label>
+              <p id="aviso-caja" class="cobro-aviso" hidden>
+                No tienes una caja disponible en esta sucursal. Abre una en Caja
+                o utiliza un medio digital.
+              </p>
+              <label id="campo-referencia" hidden
+                >Referencia de pago<input
+                  id="referencia"
+                  maxlength="255"
+                  placeholder="N.º de operación o referencia"
+              /></label>
+              <div id="campo-recibido" hidden>
+                <label>Efectivo recibido<input
+                    id="recibido"
+                    type="number"
+                    min="0.10"
+                    step="0.10"
+                    inputmode="decimal"
+                    placeholder="0.00"
+                /></label>
+                <div id="efectivo-rapido" class="pago-rapido"></div>
+                <p class="nota">
+                  El total en efectivo se redondea hacia abajo a S/ 0.10, a
+                  favor del cliente. Los pagos digitales conservan el importe
+                  exacto.
+                </p>
+              </div>
+              <dl class="total-pos">
+                <dt>Subtotal</dt>
+                <dd id="subtotal">—</dd>
+                <dt>IGV / impuesto</dt>
+                <dd id="impuesto">—</dd>
+                <dt>Descuento</dt>
+                <dd id="descuento-total">—</dd>
+                <dt id="etiqueta-redondeo" hidden>Redondeo</dt>
+                <dd id="redondeo-efectivo" hidden>—</dd>
+                <dt class="total">Total a pagar</dt>
+                <dd class="total" id="total">—</dd>
+                <dt id="etiqueta-vuelto" hidden>Vuelto</dt>
+                <dd id="vuelto" hidden>—</dd>
+              </dl>
+              <button
+                id="confirmar-cobro"
+                type="submit"
+                class="ancho-boton"
+                disabled
+              >
+                Cobrar y emitir
+              </button>
+              <p class="nota">
+                Se guardan el pago, las existencias y el comprobante en la misma
+                operación.
+              </p>
+            </form>
+          </div>
+          <button
+            id="reintentar-cobro"
+            type="button"
+            class="ancho-boton"
+            hidden
+          >
+            Recuperar resultado del cobro pendiente
+          </button>
+        </section>
+      </div>
+      <section id="historial" hidden>
+        <div class="encabezado-seccion">
+          <h2>Historial de ventas</h2>
+          <button id="volver-pos" type="button" class="secundario">
+            Volver a vender
+          </button>
+        </div>
+        <p class="nota">
+          Últimas 50 operaciones de tu empresa. El cajero ve sus propias ventas.
+        </p>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Venta</th>
+                <th>Fecha</th>
+                <th>Cliente</th>
+                <th>Sucursal</th>
+                <th>Estado</th>
+                <th>Total</th>
+                <th>Detalle</th>
+              </tr>
+            </thead>
+            <tbody id="ventas-recientes"></tbody>
+          </table>
+        </div>
+      </section>
+      <dialog id="dialogo-cliente" aria-labelledby="titulo-cliente">
+        <form id="form-cliente">
+          <div class="encabezado-seccion">
+            <h2 id="titulo-cliente">Nuevo cliente</h2>
+            <button
+              type="button"
+              id="cerrar-cliente"
+              class="secundario pequeno"
+            >
+              Cerrar
+            </button>
+          </div>
+          <label id="etiqueta-documento-cliente"
+            >Documento<input
+              name="documento"
+              id="cliente-documento"
+              inputmode="numeric"
+              required /></label><button id="consultar-documento" type="button" class="secundario">
+            Consultar DNI / RUC
+          </button>
+          <p class="nota">También puedes completar los datos manualmente.</p>
+          <label>Nombre completo / razón social<input
+              name="nombre"
+              required
+              maxlength="150" /></label><label>Dirección<input name="direccion" maxlength="255" /></label><label>Correo o teléfono (opcional)<input name="contacto" maxlength="150"
+          /></label>
+          <div id="aviso-cliente" class="mensaje" role="status"></div>
+          <button type="submit">Guardar y seleccionar cliente</button>
+        </form>
+      </dialog>
+    </main>
+  </body>
+</html>

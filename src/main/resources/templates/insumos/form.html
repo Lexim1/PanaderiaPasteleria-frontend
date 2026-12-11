@@ -1,1 +1,101 @@
-<!doctype html><html lang="es" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gestionar catálogo</title><link rel="stylesheet" href="/css/tema.css"><link rel="stylesheet" href="/css/panel.css"><link rel="stylesheet" href="/css/negocio.css"></head><body class="panel-layout"><aside th:replace="~{fragmentos/panel :: menu}"></aside><main id="contenido-principal" class="panel-contenido"><div class="formulario-producto"><div class="panel-titulo"><div><h1>Información del insumo</h1><p>Configura cómo se mide y cuál es su mínimo de inventario.</p></div></div><div class="mensaje error" th:if="${error}" th:text="${error}" role="alert"></div><section><h2>Datos del insumo</h2><form method="post" th:action="@{/insumos/guardar}" th:object="${form}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input type="hidden" name="id" th:value="${id}"><div class="grid"><label>Código<input type="text" th:field="*{codigo}" required maxlength="255"><small class="text-danger" th:errors="*{codigo}"></small></label><label>Nombre del insumo<input type="text" th:field="*{nombre}" required maxlength="255"><small class="text-danger" th:errors="*{nombre}"></small></label><label>Unidad de medida<select th:field="*{unidadMedidaId}" th:disabled="${id != null and form.unidadMedidaId != null}" required><option value="">Seleccionar unidad</option><option th:each="u:${unidades}" th:if="${u.activo or u.id == form.unidadMedidaId}" th:value="${u.id}" th:text="${u.nombre + ' (' + u.abreviatura + ')' + (u.activo ? '' : ' · inactiva')}"></option></select><input th:if="${id != null and form.unidadMedidaId != null}" type="hidden" name="unidadMedidaId" th:value="${form.unidadMedidaId}"><small><a href="/gestion?modulo=unidades">Administrar unidades</a> · La unidad base se conserva después del registro.</small></label><label>Stock mínimo<input type="number" th:field="*{stockMinimo}" required min="0" step="0.001"><small class="text-danger" th:errors="*{stockMinimo}"></small></label><label>Stock actual<input type="number" th:field="*{stockActual}" readonly step="0.001"><small class="text-danger" th:errors="*{stockActual}"></small></label><label>Disponibilidad<input type="checkbox" th:field="*{activo}"> Insumo activo</label></div><p class="cobro-aviso">Registra las entradas por recepción de compra o movimiento de inventario para conservar su trazabilidad.</p><div class="form-pie"><a class="boton secundario" href="/insumos">Cancelar</a><button type="submit">Guardar insumo</button></div></form></section></div></main></body></html>
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Gestionar catálogo</title>
+    <link rel="stylesheet" href="/css/tema.css" />
+    <link rel="stylesheet" href="/css/panel.css" />
+    <link rel="stylesheet" href="/css/negocio.css" />
+  </head>
+  <body class="panel-layout">
+    <aside th:replace="~{fragmentos/panel :: menu}"></aside>
+    <main id="contenido-principal" class="panel-contenido">
+      <div class="formulario-producto">
+        <div class="panel-titulo">
+          <div>
+            <h1>Información del insumo</h1>
+            <p>Configura cómo se mide y cuál es su mínimo de inventario.</p>
+          </div>
+        </div>
+        <div
+          class="mensaje error"
+          th:if="${error}"
+          th:text="${error}"
+          role="alert"
+        ></div>
+        <section>
+          <h2>Datos del insumo</h2>
+          <form
+            method="post"
+            th:action="@{/insumos/guardar}"
+            th:object="${form}"
+          >
+            <input
+              type="hidden"
+              th:name="${_csrf.parameterName}"
+              th:value="${_csrf.token}"
+            /><input type="hidden" name="id" th:value="${id}" />
+            <div class="grid">
+              <label>Código<input
+                  type="text"
+                  th:field="*{codigo}"
+                  required
+                  maxlength="255" /><small
+                  class="text-danger"
+                  th:errors="*{codigo}"
+                ></small></label><label>Nombre del insumo<input
+                  type="text"
+                  th:field="*{nombre}"
+                  required
+                  maxlength="255" /><small
+                  class="text-danger"
+                  th:errors="*{nombre}"
+                ></small></label><label>Unidad de medida<select
+                  th:field="*{unidadMedidaId}"
+                  th:disabled="${id != null and form.unidadMedidaId != null}"
+                  required
+                >
+                  <option value="">Seleccionar unidad</option>
+                  <option
+                    th:each="u:${unidades}"
+                    th:if="${u.activo or u.id == form.unidadMedidaId}"
+                    th:value="${u.id}"
+                    th:text="${u.nombre + ' (' + u.abreviatura + ')' + (u.activo ? '' : ' · inactiva')}"
+                  ></option></select><input
+                  th:if="${id != null and form.unidadMedidaId != null}"
+                  type="hidden"
+                  name="unidadMedidaId"
+                  th:value="${form.unidadMedidaId}"
+                /><small><a href="/gestion?modulo=unidades">Administrar unidades</a> ·
+                  La unidad base se conserva después del registro.</small></label><label>Stock mínimo<input
+                  type="number"
+                  th:field="*{stockMinimo}"
+                  required
+                  min="0"
+                  step="0.001" /><small
+                  class="text-danger"
+                  th:errors="*{stockMinimo}"
+                ></small></label><label>Stock actual<input
+                  type="number"
+                  th:field="*{stockActual}"
+                  readonly
+                  step="0.001" /><small
+                  class="text-danger"
+                  th:errors="*{stockActual}"
+                ></small></label><label>Disponibilidad<input type="checkbox" th:field="*{activo}" />
+                Insumo activo</label>
+            </div>
+            <p class="cobro-aviso">
+              Registra las entradas por recepción de compra o movimiento de
+              inventario para conservar su trazabilidad.
+            </p>
+            <div class="form-pie">
+              <a class="boton secundario" href="/insumos">Cancelar</a><button type="submit">Guardar insumo</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
